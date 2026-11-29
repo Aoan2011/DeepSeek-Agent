@@ -25,7 +25,7 @@ import { openSettings } from '../settings/settingsDialogState.js'
 import { closeMobileSider, useMobileSider } from './mobileSiderState.js'
 import { SessionItem } from './SessionItem.js'
 import { UsageCard } from './UsageCard.js'
-import { ScanImport } from '../share/ScanImport.js'
+import { openScanImport } from '../share/scanImportState.js'
 import { LiquidButtonShell } from '../fx/LiquidButtonShell.js'
 import { useLiquidGlass } from '../glass/useLiquidGlass.js'
 import { MetalSurface } from '../fx/MetalSurface.js'
@@ -40,7 +40,6 @@ export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
   const [now, setNow] = useState(Date.now)
   const groups = useMemo(() => groupSessions(sessions, now, t), [sessions, now, t])
   const [deleting, setDeleting] = useState<SessionSummary | null>(null)
-  const [scanning, setScanning] = useState(false)
   const [deletePending, setDeletePending] = useState(false)
   const desktopReady = useDesktop((state) => state.status === 'connected')
   const mcpReady = useMcp((state) =>
@@ -166,7 +165,8 @@ export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
             type="button"
             className={styles.settings}
             onClick={() => {
-              setScanning(true)
+              // 先开弹窗再收抽屉：弹窗挂在应用层，不会被抽屉的卸载带走
+              openScanImport()
               closeMobileSider()
             }}
           >
@@ -189,7 +189,6 @@ export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
       <div className={styles.usageDock}>
         <UsageCard />
       </div>
-      <ScanImport open={scanning} onClose={() => setScanning(false)} />
       {deleting ? (
         <Modal
           title={t('deleteSessionModalContentTitle')}

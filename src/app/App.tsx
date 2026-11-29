@@ -40,6 +40,7 @@ import { MobileSider, Sider } from '../components/sider/Sider.js'
 import { ShareDialog } from '../components/share/ShareDialog.js'
 import { ShareLanding } from '../components/share/ShareLanding.js'
 import { FilePreview } from '../components/files/FilePreview.js'
+import { ScanImport } from '../components/share/ScanImport.js'
 import { initRouter, useRoute } from './router.js'
 import styles from './App.module.css'
 
@@ -185,6 +186,7 @@ export const App = () => {
       <GoalPanel />
       <WorkspacePanel />
       <FilePreview />
+      <ScanImport />
       <Toast />
     </>
   )

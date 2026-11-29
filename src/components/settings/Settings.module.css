@@ -1437,3 +1437,28 @@ body[data-ui='v3'] .navigation > div {
   font-size: 12px;
   text-align: center;
 }
+
+/*
+ * 窄屏下分组标签是一排横向滚动项，九个分组在手机上只露出前三个，看不出右边还有。
+ * 右缘做一段渐隐提示可滑动；末尾留出等宽的内边距，滚到底时最后一个标签不会被淡掉。
+ */
+@media not all and (min-width: 768px) {
+  .navigation {
+    padding-right: 32px;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+  }
+}
+
+/* 触屏：选项胶囊和色块放大到手指点得中的尺寸 */
+@media (pointer: coarse) {
+  .chip {
+    height: 36px;
+    padding: 0 14px;
+  }
+
+  .botSwatch {
+    width: 32px;
+    height: 32px;
+  }
+}

@@ -687,4 +687,5 @@ export const zh = {
   workspaceTypeCheckFailed: '类型检查失败：{message}',
   workspaceTypeCheckMore: '还有 {count} 个错误未显示',
   workspaceTypeCheckSkipped: '{count} 个文件超出上限，未检查',
+  scanImportInsecure: '摄像头需要在安全连接下使用：请用 https 打开，或在同一台设备上通过 localhost 访问。也可以直接粘贴分享链接。',
 } as const

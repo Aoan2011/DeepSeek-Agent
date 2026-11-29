@@ -441,3 +441,14 @@ body[data-ui='v3'] .bottom > div {
 body[data-ui='v3'] .usageDock {
   padding-top: 2px;
 }
+
+/*
+ * 左上角的金属字（metal-fx）自带光晕和一圈外扩的画布，appName 的 overflow:hidden
+ * 会把首字母左侧和字顶裁掉。装金属字时给这一层留出余量：负外边距抵消内边距，
+ * 文字的位置和这一行的高度都不变。
+ */
+.appName:has(.metalText) {
+  overflow: visible;
+  margin: -6px -12px -6px -6px;
+  padding: 6px 12px 6px 10px;
+}

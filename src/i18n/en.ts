@@ -696,4 +696,5 @@ export const en = {
   workspaceTypeCheckFailed: 'Type check failed: {message}',
   workspaceTypeCheckMore: '{count} more errors not shown',
   workspaceTypeCheckSkipped: '{count} files skipped (over limit)',
+  scanImportInsecure: 'The camera needs a secure connection: open the page over https, or use localhost on the same device. You can also paste the share link.',
 } satisfies Record<keyof typeof zh, string>

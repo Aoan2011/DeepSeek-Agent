@@ -428,7 +428,7 @@ google-chrome --pack-extension=extension --pack-extension-key=dist-ext/agent-bri
 
 **文件预览**：消息或草稿里的代码／纯文本附件点开即读，用右下角工作区同一个 Monaco 实例（只读、按扩展名选语言、跟随深浅色）；超过 2 MB 或二进制格式只给下载。Monaco 动态引入，不打开预览不会下载。
 
-**扫码导入**在侧栏底部：摄像头识别分享二维码，走和分享链接完全相同的解码与导入路径；浏览器不支持 `BarcodeDetector` 时保留「粘贴分享链接」的入口，画面只在本机解码。
+**扫码导入**在侧栏底部：摄像头识别分享二维码，走和分享链接完全相同的解码与导入路径；浏览器不支持 `BarcodeDetector` 时保留「粘贴分享链接」的入口，画面只在本机解码。摄像头只在安全连接下可用（`https` 或 `localhost`）：手机通过 `http://192.168.x.x` 打开时会直接提示这一点，而不是让人去翻浏览器权限。
 
 ### 个人头像与记忆
 
@@ -449,6 +449,12 @@ google-chrome --pack-extension=extension --pack-extension-key=dist-ext/agent-bri
 导入的技能存在 `localStorage`，可以单独停用或删除；内置只能停用，避免误删。
 
 生成文件走桌面端的 `desk_office`：`docx_write` / `xlsx_write` / `pptx_write` / `pdf_write`。PPT 固定 16:9，按 `slides` 的 `title` / `subtitle` / `bullets` 出页；PDF 用 A4 自动分页并注册 `STSong-Light`，中文不会缺字。依赖在 `desktop/requirements.txt` 里，缺库时工具会返回一条可执行的安装提示，而不是抛栈。
+
+### 手机版
+
+- **输入框工具栏**在窄屏下分两段排：模型 / 权限 / 工作区等选择器独占上面的整行（自行换成两行左右），图标和发送键落在最后一行靠右并按中心线对齐。之前右侧图标不换行，把选择器挤到只剩 80 多像素，每个控件各占一行。
+- **设置**的分组标签是一排可横向滚动的项，右缘渐隐提示后面还有；触屏上选项胶囊与色块放大到 36 / 32px。
+- **扫码导入**的弹窗挂在应用层而不是侧栏里：手机侧栏是抽屉，关闭时整个组件卸载，弹窗放在里面会跟着消失。
 
 ## 实时反馈与思考强度
 
@@ -604,6 +610,10 @@ node scripts/build-tokenizer.mjs /path/to/tokenizer.json
 - Monaco 的异步 chunk 约 2.7 MB（gzip 后约 700 KB），首次打开工作区会多等一会儿
 - Widget 运行在无 same-origin 的沙箱 iframe 中，不能读写页面数据，也不能发网络请求之外的同源操作
 - 演示模型只覆盖固定的几条剧本，用于验证链路而非真实推理
+
+## 鸣谢
+- [libraries.dev](https://github.com/Jakubantalik/Libraries.dev) 的开源组件，提供了 v3 界面所需的输入框、按钮、头像、思考状态等
+- [xiaofangstudio](https://github.com/xiaofangstudio/liquid-glass-web) 的 Liquid Glass，提供了 v3 界面所需的液态玻璃按钮
 
 ## 许可证
 

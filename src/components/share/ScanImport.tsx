@@ -5,6 +5,7 @@ import { importSharedSession } from '../../services/chat/store.js'
 import { Modal } from '../base/Modal.js'
 import { Button } from '../base/Button.js'
 import { showToast } from '../base/toastState.js'
+import { useScanImport } from './scanImportState.js'
 import styles from './ScanImport.module.css'
 
 /** BarcodeDetector 还没进 TS 的标准库，这里只声明用到的部分 */
@@ -40,9 +41,13 @@ const extractPayload = (raw: string): string | null => {
  * `decodeShare → toSession → importSharedSession`，不新增一条数据通路。
  * 优先用浏览器自带的 BarcodeDetector（Chrome/Edge）；不支持的浏览器
  * 保留一个「粘贴链接」的入口，不至于完全不能用。
+ *
+ * 挂在应用层，开关在 scanImportState：侧栏（尤其手机版抽屉）卸载不会带走它。
  */
-export const ScanImport = ({ open, onClose }: { open: boolean; onClose: () => void }) => {
+export const ScanImport = () => {
   const t = useTranslate()
+  const open = useScanImport((state) => state.open)
+  const onClose = useScanImport((state) => state.close)
   const videoRef = useRef<HTMLVideoElement>(null)
   const streamRef = useRef<MediaStream | null>(null)
   const timerRef = useRef<number | null>(null)
@@ -98,6 +103,12 @@ export const ScanImport = ({ open, onClose }: { open: boolean; onClose: () => vo
       const Ctor = detectorCtor()
       if (!Ctor) {
         setError(t('scanImportUnsupported'))
+        return
+      }
+      // 手机上多半是通过 http://192.168.x.x 打开的：非安全上下文里根本没有 mediaDevices，
+      // 这时提示去授权摄像头只会让人白找一圈
+      if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+        setError(t('scanImportInsecure'))
         return
       }
       setStatus('starting')

@@ -502,3 +502,23 @@ body[data-ui='v3'] .toggleShell .toggle {
 body[data-ui='v3'] .toggleShell .toggle.selected {
   background: transparent;
 }
+
+/*
+ * 窄屏：工具栏分两段排。
+ *
+ * 右侧五个图标和发送键不换行，加起来约 220px；左侧选择器虽然 flex:1 却被挤到只剩
+ * 80 多像素，只能一个控件占一行，输入框被撑到近 300px 高。
+ * 这里让选择器独占上面的整行（自己换成两行左右），图标和发送键落在最后一行靠右，
+ * 并且这一行按中心线对齐，而不是像桌面那样贴底。
+ */
+@media not all and (min-width: 768px) {
+  .functionRow {
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  .toggles {
+    flex: 1 1 100%;
+  }
+}
