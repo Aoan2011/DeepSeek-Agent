@@ -19,6 +19,20 @@ from typing import Any
 
 SYSTEM = platform.system()
 
+ALLOWED_EXECUTABLES = frozenset(
+    {
+        "cliclick",
+        "import",
+        "osascript",
+        "pbcopy",
+        "powershell",
+        "screencapture",
+        "scrot",
+        "xclip",
+        "xdotool",
+    }
+)
+
 
 class ComputerError(Exception):
     """可预期的操作失败，直接回传给模型"""
@@ -31,9 +45,25 @@ def _require(command: str, hint: str) -> str:
     return path
 
 
+def _applescript_string(value: str) -> str:
+    return value.replace("\\", "\\\\").replace('"', '\\"')
+
+
 def _run(cmd: list[str], timeout: int = 20) -> str:
+    if not cmd:
+        raise ComputerError("命令不能为空")
+    executable = Path(cmd[0]).name
+    if executable.lower() not in ALLOWED_EXECUTABLES:
+        raise ComputerError(f"不允许执行命令 {cmd[0]}")
     try:
-        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, check=False)
+        proc = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            check=False,
+            shell=False,
+        )
     except FileNotFoundError as error:
         raise ComputerError(f"缺少命令 {cmd[0]}") from error
     except subprocess.TimeoutExpired as error:
@@ -93,6 +123,7 @@ def capture_screen() -> tuple[str, bytes]:
             capture_output=True,
             timeout=20,
             check=False,
+            shell=False,
         )
         if proc.returncode != 0 or not proc.stdout:
             message = (proc.stderr or "截屏失败".encode()).decode("utf-8", "replace")
@@ -193,7 +224,7 @@ def click(x: int, y: int, button: str = "left", clicks: int = 1) -> str:
 
 def _clipboard_paste(text: str) -> str:
     if SYSTEM == "Darwin":
-        subprocess.run(["pbcopy"], input=text.encode(), check=True, timeout=10)
+        subprocess.run(["pbcopy"], input=text.encode(), check=True, timeout=10, shell=False)
         _run(["osascript", "-e", 'tell application "System Events" to keystroke "v" using command down'])
         return "已通过剪贴板粘贴"
     if SYSTEM == "Windows":
@@ -205,7 +236,13 @@ def _clipboard_paste(text: str) -> str:
         )
         return "已通过剪贴板粘贴"
     if shutil.which("xclip"):
-        subprocess.run(["xclip", "-selection", "clipboard"], input=text.encode(), check=True, timeout=10)
+        subprocess.run(
+            ["xclip", "-selection", "clipboard"],
+            input=text.encode(),
+            check=True,
+            timeout=10,
+            shell=False,
+        )
         _run([_require("xdotool", "sudo apt install xdotool"), "key", "--clearmodifiers", "ctrl+v"])
         return "已通过剪贴板粘贴"
     return ""
@@ -216,12 +253,12 @@ def type_text(text: str, submit: bool = False) -> str:
         raise ComputerError("text 不能为空")
     mode = ""
     if SYSTEM == "Darwin":
-        escaped = text.replace("\\", "\\\\").replace('"', '\\"')
+        escaped = _applescript_string(text)
         _run(
             [
                 "osascript",
                 "-e",
-                'tell application "System Events" to keystroke "%s"' % escaped,
+                f'tell application "System Events" to keystroke "{escaped}"',
             ]
         )
     elif SYSTEM == "Windows":
@@ -257,7 +294,7 @@ def press_keys(keys: str) -> str:
             "shift": "shift down",
         }
         holds = [modifiers[part] for part in parts[:-1] if part in modifiers]
-        script = f'tell application "System Events" to keystroke "{key}"'
+        script = f'tell application "System Events" to keystroke "{_applescript_string(key)}"'
         if holds:
             script += " using {" + ", ".join(holds) + "}"
         _run(["osascript", "-e", script])
@@ -323,11 +360,12 @@ def focus_window(title: str) -> str:
     if not title:
         raise ComputerError("title 不能为空")
     if SYSTEM == "Darwin":
+        escaped = _applescript_string(title)
         _run(
             [
                 "osascript",
                 "-e",
-                f'tell application "System Events" to set frontmost of process "{title}" to true',
+                f'tell application "System Events" to set frontmost of process "{escaped}" to true',
             ]
         )
     elif SYSTEM == "Windows":
