@@ -1459,6 +1459,18 @@ def _browser_targets(port: int) -> list[dict[str, Any]]:
     return [item for item in payload if item.get("type") == "page"]
 
 
+def _browser_navigate(ws_url: str, url: str) -> None:
+    websockets = _optional("websockets.sync.client", "pip install websockets")
+    with websockets.connect(ws_url) as socket:
+        socket.send(json.dumps({"id": 1, "method": "Page.navigate", "params": {"url": url}}))
+        while True:
+            message = json.loads(socket.recv())
+            if message.get("id") == 1:
+                if "error" in message:
+                    raise ExtraToolError(f"打开页面失败：{message['error']}")
+                return
+
+
 def _browser(args: dict[str, Any], sandbox: Sandbox) -> dict[str, Any]:
     import subprocess
     import tempfile
@@ -1489,7 +1501,7 @@ def _browser(args: dict[str, Any], sandbox: Sandbox) -> dict[str, Any]:
         ]
         if args.get("headless") is True:
             command.append("--headless=new")
-        command.append(url)
+        command.append("about:blank")
         try:
             process = subprocess.Popen(  # noqa: S603 - 可执行文件由白名单选出
                 command,
@@ -1511,6 +1523,12 @@ def _browser(args: dict[str, Any], sandbox: Sandbox) -> dict[str, Any]:
                 f"浏览器已启动（pid {process.pid}，端口 {port}），但调试端口还没就绪。"
                 "稍后用 action=status 再查。"
             )
+        if url != "about:blank":
+            ws_url = targets[0].get("webSocketDebuggerUrl")
+            if not ws_url:
+                raise ExtraToolError("页面没有 webSocketDebuggerUrl，无法打开网址")
+            _browser_navigate(ws_url, url)
+            targets = _browser_targets(port) or targets
         return _text(
             f"已启动 {Path(binary).name}，调试端口 {port}，窗口 {width}×{height}。\n"
             + "\n".join(f"- {item.get('title')} {item.get('url')}" for item in targets)
