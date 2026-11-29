@@ -111,6 +111,8 @@ export const DEFAULT_BEAM: BeamPreset = 'pulse-colorful'
 /** 本机设置，存 localStorage：API Key、语言、主题、位置、朗读音色、深度思考与智能搜索开关、侧边栏收起状态 */
 type Settings = {
   apiKey: string | null
+  /** 用户头像（压缩后的 data URL）；null 表示没设置 */
+  avatar: string | null
   locale: Locale
   themePreference: ThemePreference
   location: UserLocation | null
@@ -166,6 +168,7 @@ type Settings = {
 
 const KEYS = {
   apiKey: 'chat-demo:api-key',
+  avatar: 'chat-agent:avatar',
   locale: 'chat-demo:locale',
   location: 'chat-demo:location',
   themePreference: 'chat-demo:theme-preference',
@@ -396,6 +399,7 @@ function readBot(): BotLook {
 
 export const useSettings = create<Settings>(() => ({
   apiKey: read(KEYS.apiKey),
+  avatar: read(KEYS.avatar)?.startsWith('data:image/') ? read(KEYS.avatar) : null,
   locale: initialLocale(),
   location: initialLocation(),
   themePreference: initialThemePreference(),
@@ -504,6 +508,12 @@ export const setTtsVoice = (ttsVoice: TtsVoice) => {
 export const setApiKey = (apiKey: string | null) => {
   write(KEYS.apiKey, apiKey)
   useSettings.setState({ apiKey })
+}
+
+/** 头像只存压缩后的 data URL；传 null 清除 */
+export const setAvatar = (avatar: string | null) => {
+  write(KEYS.avatar, avatar)
+  useSettings.setState({ avatar })
 }
 
 export const setModel = (model: string) => {

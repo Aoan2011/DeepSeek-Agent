@@ -14,6 +14,7 @@ import {
 import { reasoningEffortValue, thinkingBudget, useSettings } from '../settings.js'
 import { defaultSystemPrompt } from '../systemPrompt.js'
 import { skillsPrompt } from '../agent/skills/store.js'
+import { memoryPrompt } from '../memory/store.js'
 import { buildToolDeclarations, runToolCalls } from '../agent/runtime.js'
 import { clearApprovals } from '../agent/approval.js'
 import { clearUserPrompts } from '../agent/userPrompt.js'
@@ -63,7 +64,7 @@ const MODEL: ChatModel = 'deepseek-flash'
 const systemPrompt = () => {
   const base = useSettings.getState().systemPrompt.trim() || defaultSystemPrompt()
   // 技能是用户显式启用的：只有开了的才会进提示词，关掉立即失效
-  return `${base}${skillsPrompt()}${goalsPrompt()}`
+  return `${base}${memoryPrompt()}${skillsPrompt()}${goalsPrompt()}`
 }
 /** 保留最近打开的详情；当前会话、生成中及尚未成功保存的会话不淘汰。 */
 const SESSION_CACHE_LIMIT = 5

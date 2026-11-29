@@ -257,7 +257,12 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
               <PermissionPicker />
               <WorkspacePicker />
               <PromptPicker onInsert={insertAtCursor} />
-              <LiquidButtonShell radius={16} className={styles.toggleShell} fill="var(--v3-inset)">
+              <LiquidButtonShell
+                radius={16}
+                className={styles.toggleShell}
+                fill="var(--v3-inset)"
+                fillWidth={false}
+              >
                 <Tooltip content={t('deactivatedSearchTooltip')}>
                   <button
                     type="button"
@@ -327,14 +332,18 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
                     <IconStopFill16 />
                   </button>
                 </LiquidSurface>
-              ) : fx.metal && canSend ? (
-                // 能发时外面包一层液态金属；不能发就退回普通液面，避免看起来可点
+              ) : fx.metal ? (
+                // 金属环常驻：不管能不能发送都包一层，禁用时只把按钮本身压暗
                 <MetalSend paused={fx.paused}>
                   <button
                     type="button"
-                    className={clsx(styles.sendButton, styles.sendButtonMetal)}
+                    className={clsx(
+                      styles.sendButton,
+                      styles.sendButtonMetal,
+                      !canSend && styles.disabled
+                    )}
                     aria-label={t('send')}
-                    aria-disabled={false}
+                    aria-disabled={!canSend}
                     onClick={send}
                   >
                     <IconSendOutline16 />

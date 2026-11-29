@@ -5,6 +5,7 @@ import { widgetTools } from './tools/widgetTools.js'
 import { agentTools } from './tools/agentTools.js'
 import { askUserTools } from './tools/askUserTool.js'
 import { workspaceTools } from './tools/workspaceTools.js'
+import { memoryTools } from './tools/memoryTools.js'
 import { customToolTools, registerCustomTools } from './tools/customTools.js'
 import { initExtensionBridge } from './extension.js'
 import { initDesktop } from './desktop/store.js'
@@ -28,6 +29,7 @@ export const initAgent = () => {
     ...agentTools,
     ...askUserTools,
     ...workspaceTools,
+    ...memoryTools,
     ...customToolTools,
   ])
   // 上次创建的组合工具跟着回来

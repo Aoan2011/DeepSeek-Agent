@@ -37,21 +37,12 @@ export type GlassOptions = Partial<GlassParams> & {
 
 type Mode = 'liquid' | 'frost' | 'off'
 
-/**
- * v3 不再用旧版的位移贴图折射：每帧采样背景生成 displacement map 在中低端机器上
- * 会明显掉帧，而且和新版液面按钮放在一起材质也对不上。v3 统一走 backdrop-filter
- * 的毛玻璃（同一套 tint/描边），只有切回 v2 才保留原来的折射实现。
- */
 const attach = (el: HTMLElement, mode: Mode, options: GlassOptions = {}): GlassHandle => {
   if (mode === 'off') {
     clearGlass(el)
     return { refresh: () => undefined, destroy: () => clearGlass(el) }
   }
-  if (
-    mode === 'frost' ||
-    options.tier === 'frost' ||
-    useSettings.getState().uiVersion === 'v3'
-  ) {
+  if (mode === 'frost' || options.tier === 'frost') {
     applyFrost(el, options.tint)
     return noopHandle(el)
   }
@@ -67,7 +58,6 @@ type Attachment = { el: HTMLElement; handle: GlassHandle }
 export const useLiquidGlass = <T extends HTMLElement>(options?: GlassOptions) => {
   const ref = useRef<T>(null)
   const mode = useSettings((state) => state.glass)
-  const uiVersion = useSettings((state) => state.uiVersion)
   // 参数只取一次快照，避免每次渲染重建贴图
   const optionsRef = useRef(options)
 
@@ -78,7 +68,7 @@ export const useLiquidGlass = <T extends HTMLElement>(options?: GlassOptions) =>
     }
     const handle = attach(el, mode, optionsRef.current)
     return () => handle.destroy()
-  }, [mode, uiVersion])
+  }, [mode])
 
   return ref
 }
@@ -89,7 +79,6 @@ export const useLiquidGlass = <T extends HTMLElement>(options?: GlassOptions) =>
  */
 export const useGlassAttach = (options?: GlassOptions) => {
   const mode = useSettings((state) => state.glass)
-  const uiVersion = useSettings((state) => state.uiVersion)
   const current = useRef<Attachment | null>(null)
   const optionsRef = useRef(options)
 
@@ -106,7 +95,7 @@ export const useGlassAttach = (options?: GlassOptions) => {
       return
     }
     current.current = { el, handle: attach(el, mode, optionsRef.current) }
-  }, [mode, uiVersion, detach])
+  }, [mode, detach])
 
   useEffect(() => detach, [detach])
 

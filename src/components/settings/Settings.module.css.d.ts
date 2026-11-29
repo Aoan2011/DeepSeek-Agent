@@ -84,6 +84,24 @@ declare const styles: {
   readonly "priceFoot": string;
   readonly "keyStage": string;
   readonly "keyBoundHint": string;
+  readonly "profile": string;
+  readonly "avatarPreview": string;
+  readonly "profileText": string;
+  readonly "profileTitle": string;
+  readonly "profileHint": string;
+  readonly "profileActions": string;
+  readonly "memory": string;
+  readonly "memoryHint": string;
+  readonly "memoryForm": string;
+  readonly "memoryList": string;
+  readonly "memoryItem": string;
+  readonly "memoryBody": string;
+  readonly "memoryText": string;
+  readonly "memoryMeta": string;
+  readonly "memoryActions": string;
+  readonly "memoryEdit": string;
+  readonly "memoryEditActions": string;
+  readonly "memoryEmpty": string;
 };
 export = styles;
 

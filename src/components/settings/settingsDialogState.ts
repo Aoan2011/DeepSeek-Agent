@@ -6,6 +6,7 @@ export type SettingsSection =
   | 'general'
   | 'appearance'
   | 'cost'
+  | 'memory'
   | 'sync'
   | 'agent'
   | 'workspace'

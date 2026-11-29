@@ -53,6 +53,7 @@ export const LiquidSurface = ({
   className,
   active = true,
   waviness = 1.4,
+  block = false,
 }: {
   children: ReactNode
   /** 与按钮的圆角一致；液面跟着它走 */
@@ -68,6 +69,8 @@ export const LiquidSurface = ({
   active?: boolean
   /** 边缘的起伏幅度；0 是完全规整的圆角 */
   waviness?: number
+  /** 占满整行。Liquid.Item 默认是 inline-block，直接包整行按钮会缩成内容宽度 */
+  block?: boolean
 }) => {
   const fx = useFx()
   const module = useLiquidModule()
@@ -84,9 +87,14 @@ export const LiquidSurface = ({
       contrast={20}
       waviness={waviness}
       wavinessFreq={0.045}
-      style={{ display: 'inline-flex' }}
+      style={block ? { display: 'flex', width: '100%' } : { display: 'inline-flex' }}
     >
-      <Liquid.Item radius={radius}>{children}</Liquid.Item>
+      <Liquid.Item
+        radius={radius}
+        style={block ? { display: 'block', width: '100%' } : undefined}
+      >
+        {children}
+      </Liquid.Item>
     </Liquid>
   )
 }

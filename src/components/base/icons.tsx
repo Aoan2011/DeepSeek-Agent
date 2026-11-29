@@ -188,6 +188,18 @@ export const IconLinkOutline14 = () => (
   </svg>
 )
 
+export const IconCameraOutline16 = () => (
+  <svg width={16} height={16} viewBox="0 0 16 16" fill="none" aria-hidden>
+    <path
+      d="M2.2 5.6h2.1l1-1.6h5.4l1 1.6h2.1a1 1 0 0 1 1 1v5.2a1 1 0 0 1-1 1H2.2a1 1 0 0 1-1-1V6.6a1 1 0 0 1 1-1Z"
+      stroke="currentColor"
+      strokeWidth={1.25}
+      strokeLinejoin="round"
+    />
+    <circle cx={8} cy={9} r={2.3} stroke="currentColor" strokeWidth={1.25} />
+  </svg>
+)
+
 export const IconQrScanOutline16 = () => (
   <svg width={16} height={16} viewBox="0 0 16 16" fill="none" aria-hidden>
     <path d="M2 5.6V3.2A1.2 1.2 0 0 1 3.2 2h2.4M10.4 2h2.4A1.2 1.2 0 0 1 14 3.2v2.4M14 10.4v2.4A1.2 1.2 0 0 1 12.8 14h-2.4M5.6 14H3.2A1.2 1.2 0 0 1 2 12.8v-2.4" stroke="currentColor" strokeWidth={1.3} strokeLinecap="round" />

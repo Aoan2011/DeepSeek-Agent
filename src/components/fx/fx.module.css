@@ -26,11 +26,58 @@
   width: 100%;
 }
 
-.metal {
-  /* 别在这里改 display：metal-fx 用这一层的行盒做 canvas 对齐，
-     inline-flex 会把基线抬起来，字形和 canvas 错位就成了重影 */
-  letter-spacing: -0.01em;
+.metalCss {
+  display: inline-block;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
   white-space: nowrap;
+  background-image: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #e9eef9 16%,
+    #6d778c 32%,
+    #c6d0e2 39%,
+    #ffffff 46%,
+    #8892a8 62%,
+    #eef3ff 74%,
+    #ffffff 100%
+  );
+  background-size: 100% 240%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.45));
+  animation: metalSweep 8s ease-in-out infinite;
+}
+
+/* 浅色底：深色金属，扫光的明暗反过来 */
+.metalCssLight {
+  background-image: linear-gradient(
+    180deg,
+    #3b4252 0%,
+    #11151c 26%,
+    #8a94a9 46%,
+    #1b1f27 54%,
+    #6c7689 72%,
+    #0f1319 94%
+  );
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.6));
+}
+
+@keyframes metalSweep {
+  0%,
+  100% {
+    background-position: 50% 0%;
+  }
+  50% {
+    background-position: 50% 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .metalCss {
+    animation: none;
+  }
 }
 
 .metalFallback {

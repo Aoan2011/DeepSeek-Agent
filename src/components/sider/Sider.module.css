@@ -420,9 +420,9 @@ body[data-ui='v3'] .settings:hover {
   background: var(--dsw-alias-interactive-bg-hover);
 }
 
-/* 液面外壳是 flex 列的直接子项：不参与收缩，行高才不会被压扁 */
+/* 液面外壳是 flex 列的直接子项：占满整列，行高才不会被压扁 */
 body[data-ui='v3'] .bottom > div {
-  flex: none;
+  width: 100%;
 }
 
 /* 液面外壳是 flex 列的直接子项：不参与收缩，行高才不会被压扁 */

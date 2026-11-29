@@ -415,6 +415,14 @@ body[data-ds-dark-theme] .wrapper[data-glass].home {
   background: transparent;
 }
 
+/* 不可发送：换成中性底 + 灰图标，浅色模式下也不会白成一片 */
+.sendButtonMetal.disabled,
+.sendButtonMetal.disabled:hover {
+  opacity: 1;
+  background: var(--dsw-alias-interactive-bg-hover);
+  color: var(--dsw-alias-label-tertiary);
+}
+
 /* 金属环套在实底按钮外面：底色留给按钮，环只负责边 */
 .sendButtonMetal,
 .sendButtonMetal:not(.disabled):hover {

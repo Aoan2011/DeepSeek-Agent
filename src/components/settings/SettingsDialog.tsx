@@ -9,6 +9,7 @@ import {
   IconLinkOutline14,
   IconLoadingOutline16,
   IconSettingsOutline16,
+  IconThinkOutline16,
   IconUploadOutline14,
 } from '../base/icons.js'
 import {
@@ -59,6 +60,8 @@ import {
   UiVersionSetting,
 } from './AppearanceSettings.js'
 import { SyncSetting } from './SyncSetting.js'
+import { ProfileSetting } from './ProfileSetting.js'
+import { MemorySetting } from './MemorySetting.js'
 import { CostSetting } from './CostSetting.js'
 import { LiquidButtonShell } from '../fx/LiquidButtonShell.js'
 import { GithubSetting } from './GithubSetting.js'
@@ -91,6 +94,7 @@ const sections: { value: SettingsSection; label: TranslationKey; icon: ReactNode
   },
   { value: 'appearance', label: 'settingsGroupAppearance', icon: <IconLightOutline16 /> },
   { value: 'cost', label: 'settingsGroupCost', icon: <IconDataOutline16 /> },
+  { value: 'memory', label: 'settingsGroupMemory', icon: <IconThinkOutline16 /> },
   { value: 'sync', label: 'settingsGroupSync', icon: <IconLinkOutline14 /> },
   { value: 'agent', label: 'settingsGroupAgent', icon: <IconSpark /> },
   { value: 'workspace', label: 'settingsGroupWorkspace', icon: <IconFolder /> },
@@ -148,6 +152,7 @@ const SettingsContent = () => {
         <div ref={contentRef} role="tabpanel" className={styles.content}>
           {section === 'general' ? (
             <>
+              <ProfileSetting />
               <ThemeSetting />
               <LocaleSetting />
               <TtsVoiceSetting />
@@ -169,6 +174,8 @@ const SettingsContent = () => {
             </>
           ) : section === 'cost' ? (
             <CostSetting />
+          ) : section === 'memory' ? (
+            <MemorySetting />
           ) : section === 'sync' ? (
             <SyncSetting />
           ) : section === 'agent' ? (

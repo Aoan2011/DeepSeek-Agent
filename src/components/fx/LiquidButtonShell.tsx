@@ -13,11 +13,14 @@ export const LiquidButtonShell = ({
   radius = 10,
   fill = 'var(--dsw-alias-interactive-bg-hover)',
   className,
+  fillWidth = true,
 }: {
   children: ReactNode
   radius?: number
   fill?: string
   className?: string
+  /** 行式按钮（侧栏、设置导航）占满整行；胶囊、开关这类按内容宽度 */
+  fillWidth?: boolean
 }) => {
   const fx = useFx()
   const [hover, setHover] = useState(false)
@@ -36,6 +39,7 @@ export const LiquidButtonShell = ({
         fill={fill}
         shadow="inset 0 0 0 1px var(--dsw-alias-border-l1)"
         waviness={0.7}
+        block={fillWidth}
       >
         {children}
       </LiquidSurface>

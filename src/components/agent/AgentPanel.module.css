@@ -797,3 +797,9 @@ body[data-ds-dark-theme] .skillIcon {
   line-height: 17px;
   white-space: pre-wrap;
 }
+
+/* 分组标签的液面外壳：按内容宽度排 */
+.tabShell {
+  display: inline-flex;
+  flex: none;
+}

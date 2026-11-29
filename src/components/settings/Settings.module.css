@@ -981,7 +981,10 @@ body[data-ds-dark-theme] .slider input[type='range'] {
   padding: 0 12px;
   border: 1px solid var(--dsw-alias-border-l2);
   border-radius: 999px;
-  background: transparent;
+  /* 液态玻璃：半透明底 + 顶部内高光，和液面按钮同一种材质 */
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(8px) saturate(1.1);
   color: var(--dsw-alias-label-secondary);
   font: inherit;
   font-size: 12.5px;
@@ -1010,6 +1013,13 @@ body[data-ds-dark-theme] .slider input[type='range'] {
   border-color: var(--dsw-alias-border-l3);
   color: var(--dsw-alias-label-primary);
   font-weight: 500;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+body[data-ds-dark-theme] .chip {
+  background: rgba(255, 255, 255, 0.06);
 }
 
 /* 合并规则这类长说明：单独一层，别和控件贴在一起 */
@@ -1261,7 +1271,169 @@ body[data-ds-dark-theme] .slider input[type='range'] {
   white-space: nowrap;
 }
 
-/* 设置分组按钮的液面外壳：不收缩，宽度跟随导航列 */
+/* 设置分组按钮的液面外壳：占满导航列，Item 才不会缩成内容宽度 */
 body[data-ui='v3'] .navigation > div {
+  width: 100%;
+}
+
+/* ---------- 个人头像 ---------- */
+
+.profile {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  width: 100%;
+}
+
+.avatarPreview {
+  display: grid;
+  place-items: center;
   flex: none;
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  border-radius: 50%;
+  border: 1px solid var(--dsw-alias-border-l1);
+  background: var(--dsw-alias-bg-skeleton);
+  color: var(--dsw-alias-label-caption);
+}
+
+.avatarPreview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profileText {
+  display: flex;
+  flex: 1;
+  min-width: 180px;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.profileTitle {
+  font-size: 13px;
+  color: var(--dsw-alias-label-primary);
+}
+
+.profileHint {
+  font-size: 11.5px;
+  line-height: 16px;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.profileActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---------- 记忆 ---------- */
+
+.memory {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.memoryHint {
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.memoryForm {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--dsw-alias-border-l1);
+  border-radius: 14px;
+  background: var(--dsw-alias-bg-layer-2);
+}
+
+.memoryForm textarea,
+.memoryEdit textarea {
+  flex: 1;
+  min-height: 56px;
+  padding: 8px 10px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 10px;
+  background: var(--dsw-alias-bg-base);
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 13px;
+  line-height: 19px;
+  resize: vertical;
+  outline: none;
+}
+
+.memoryForm textarea:focus,
+.memoryEdit textarea:focus {
+  border-color: var(--dsw-alias-brand-primary);
+}
+
+.memoryList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.memoryItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--dsw-alias-border-l1);
+  border-radius: 12px;
+  background: var(--dsw-alias-bg-layer-2);
+}
+
+.memoryBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.memoryText {
+  color: var(--dsw-alias-label-primary);
+  font-size: 13px;
+  line-height: 20px;
+  word-break: break-word;
+}
+
+.memoryMeta {
+  margin-top: 4px;
+  color: var(--dsw-alias-label-caption);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.memoryActions {
+  display: flex;
+  flex: none;
+  gap: 2px;
+}
+
+.memoryEdit {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.memoryEditActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.memoryEmpty {
+  padding: 20px;
+  border: 1px dashed var(--dsw-alias-border-l2);
+  border-radius: 12px;
+  color: var(--dsw-alias-label-caption);
+  font-size: 12px;
+  text-align: center;
 }

@@ -5,6 +5,7 @@ import { Modal } from '../base/Modal.js'
 import { Button } from '../base/Button.js'
 import { IconPlug, IconSpark, toolIcon } from './ToolIcons.js'
 import { Switch } from '../base/Switch.js'
+import { LiquidButtonShell } from '../fx/LiquidButtonShell.js'
 import { getToolsRevision, listTools, subscribeTools } from '../../services/agent/registry.js'
 import { needsApproval, sourceLabel, type ToolSource } from '../../services/agent/types.js'
 import { isExtensionAvailable, subscribeExtension } from '../../services/agent/extension.js'
@@ -85,21 +86,22 @@ export const AgentPanel = () => {
     >
       <div className={styles.tabs} role="tablist">
         {TABS.map((item) => (
-          <button
-            key={item.key}
-            type="button"
-            role="tab"
-            aria-selected={tab === item.key}
-            className={clsx(styles.tab, tab === item.key && styles.tabActive)}
-            onClick={() => setAgentPanelTab(item.key)}
-          >
-            {t(item.label)}
-            {item.key === 'tools' ? (
-              <span className={styles.tabCount}>{tools.length}</span>
-            ) : item.key === 'skills' ? (
-              <span className={styles.tabCount}>{skillCount}</span>
-            ) : null}
-          </button>
+          <LiquidButtonShell key={item.key} radius={10} fillWidth={false} className={styles.tabShell}>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === item.key}
+              className={clsx(styles.tab, tab === item.key && styles.tabActive)}
+              onClick={() => setAgentPanelTab(item.key)}
+            >
+              {t(item.label)}
+              {item.key === 'tools' ? (
+                <span className={styles.tabCount}>{tools.length}</span>
+              ) : item.key === 'skills' ? (
+                <span className={styles.tabCount}>{skillCount}</span>
+              ) : null}
+            </button>
+          </LiquidButtonShell>
         ))}
       </div>
       <div className={styles.body}>

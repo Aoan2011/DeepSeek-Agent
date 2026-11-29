@@ -77,7 +77,12 @@ export const Welcome = () => {
         <p className={styles.tagline}>{t('agentWelcomeTagline')}</p>
 
         <div className={styles.caps}>
-          <LiquidButtonShell radius={999} className={styles.capShell} fill="var(--v3-inset)">
+          <LiquidButtonShell
+            radius={999}
+            className={styles.capShell}
+            fill="var(--v3-inset)"
+            fillWidth={false}
+          >
             <button
               type="button"
               className={styles.cap}
@@ -89,7 +94,12 @@ export const Welcome = () => {
               <span className={styles.capDot} />
             </button>
           </LiquidButtonShell>
-          <LiquidButtonShell radius={999} className={styles.capShell} fill="var(--v3-inset)">
+          <LiquidButtonShell
+            radius={999}
+            className={styles.capShell}
+            fill="var(--v3-inset)"
+            fillWidth={false}
+          >
             <button
               type="button"
               className={styles.cap}
@@ -101,7 +111,12 @@ export const Welcome = () => {
               <span className={styles.capDot} />
             </button>
           </LiquidButtonShell>
-          <LiquidButtonShell radius={999} className={styles.capShell} fill="var(--v3-inset)">
+          <LiquidButtonShell
+            radius={999}
+            className={styles.capShell}
+            fill="var(--v3-inset)"
+            fillWidth={false}
+          >
             <button
               type="button"
               className={styles.cap}
@@ -113,7 +128,12 @@ export const Welcome = () => {
               <span className={styles.capDot} />
             </button>
           </LiquidButtonShell>
-          <LiquidButtonShell radius={999} className={styles.capShell} fill="var(--v3-inset)">
+          <LiquidButtonShell
+            radius={999}
+            className={styles.capShell}
+            fill="var(--v3-inset)"
+            fillWidth={false}
+          >
             <button
               type="button"
               className={styles.cap}

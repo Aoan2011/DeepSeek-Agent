@@ -102,3 +102,37 @@
   gap: 8px;
   margin: 6px 10px 10px;
 }
+
+/* 用户头像：贴在气泡右下角，和气泡底边对齐 */
+.bubbleRow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 8px;
+  max-width: 100%;
+}
+
+.bubbleRow .bubble {
+  max-width: calc(100% - 40px);
+}
+
+.avatar {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--dsw-alias-bg-skeleton);
+  box-shadow: inset 0 0 0 1px var(--dsw-alias-border-l1);
+}
+
+@media not all and (min-width: 440px) {
+  .avatar {
+    width: 28px;
+    height: 28px;
+  }
+
+  .bubbleRow .bubble {
+    max-width: calc(100% - 36px);
+  }
+}
