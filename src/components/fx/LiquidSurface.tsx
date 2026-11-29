@@ -51,6 +51,8 @@ export const LiquidSurface = ({
   fill,
   shadow,
   className,
+  active = true,
+  waviness = 1.4,
 }: {
   children: ReactNode
   /** 与按钮的圆角一致；液面跟着它走 */
@@ -59,10 +61,17 @@ export const LiquidSurface = ({
   fill?: string
   shadow?: string
   className?: string
+  /**
+   * 是否显示液面。图标按钮这类密度高的控件只在悬停/聚焦时挂载：
+   * 一屏几十个按钮同时跑 SVG 滤镜，WebKit 会明显掉帧。
+   */
+  active?: boolean
+  /** 边缘的起伏幅度；0 是完全规整的圆角 */
+  waviness?: number
 }) => {
   const fx = useFx()
   const module = useLiquidModule()
-  if (!fx.gooey || !module) {
+  if (!fx.gooey || !module || !active) {
     return <>{children}</>
   }
   const { Liquid } = module
@@ -73,7 +82,7 @@ export const LiquidSurface = ({
       shadow={shadow ?? '0 8px 20px -10px rgba(0, 0, 0, 0.5)'}
       blur={6}
       contrast={20}
-      waviness={1.4}
+      waviness={waviness}
       wavinessFreq={0.045}
       style={{ display: 'inline-flex' }}
     >
@@ -94,12 +103,18 @@ export const LiquidRow = ({
   className,
   radius = 14,
   style,
+  blur = 6.5,
+  shadow,
 }: {
   children: ReactNode
   fill?: string
   className?: string
   radius?: number
   style?: CSSProperties
+  /** 间隙越大、模糊越小，卡片越独立；模糊接近间隙时才会连成一片 */
+  blur?: number
+  /** 画在液面轮廓上的阴影/描边；同色背景下没有它，卡片会糊成一片 */
+  shadow?: string
 }) => {
   const fx = useFx()
   const module = useLiquidModule()
@@ -116,7 +131,8 @@ export const LiquidRow = ({
     <Liquid
       className={className}
       fill={fill ?? 'var(--v3-inset)'}
-      blur={6.5}
+      shadow={shadow}
+      blur={blur}
       contrast={24}
       waviness={1.1}
       wavinessFreq={0.04}

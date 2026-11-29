@@ -62,6 +62,28 @@ declare const styles: {
   readonly "chip": string;
   readonly "chipActive": string;
   readonly "syncHint": string;
+  readonly "costHero": string;
+  readonly "costHeroHead": string;
+  readonly "costDot": string;
+  readonly "costPeriod": string;
+  readonly "costModel": string;
+  readonly "costHeroNote": string;
+  readonly "costHeroRates": string;
+  readonly "costStats": string;
+  readonly "costStat": string;
+  readonly "costBudget": string;
+  readonly "costBudgetHead": string;
+  readonly "costTrack": string;
+  readonly "costFill": string;
+  readonly "costFillWarn": string;
+  readonly "priceTable": string;
+  readonly "priceRow": string;
+  readonly "priceHead": string;
+  readonly "priceName": string;
+  readonly "priceCell": string;
+  readonly "priceFoot": string;
+  readonly "keyStage": string;
+  readonly "keyBoundHint": string;
 };
 export = styles;
 

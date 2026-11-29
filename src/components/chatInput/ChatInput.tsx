@@ -42,6 +42,7 @@ import { GoalButton } from './GoalButton.js'
 import { useLiquidGlass } from '../glass/useLiquidGlass.js'
 import { ComposerBeam } from '../fx/ComposerBeam.js'
 import { LiquidSurface } from '../fx/LiquidSurface.js'
+import { MetalSend } from '../fx/MetalSend.js'
 import { VoiceGlow, useVoiceLevel } from '../fx/VoiceGlow.js'
 import { VoiceRingStage } from '../fx/VoiceRingStage.js'
 import { useFx } from '../fx/useFx.js'
@@ -316,8 +317,21 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
                 >
                   <IconStopFill16 />
                 </button>
+              ) : fx.metal && canSend ? (
+                // 能发时外面包一层液态金属；不能发就退回普通液面，避免看起来可点
+                <MetalSend paused={fx.paused}>
+                  <button
+                    type="button"
+                    className={clsx(styles.sendButton, styles.sendButtonMetal)}
+                    aria-label={t('send')}
+                    aria-disabled={false}
+                    onClick={send}
+                  >
+                    <IconSendOutline16 />
+                  </button>
+                </MetalSend>
               ) : fx.gooey ? (
-                // v3：发送键是一滴液面，按下时表面收紧；禁用态由 aria 与颜色共同表达
+                // 不可发送：液面收成一层薄底
                 <LiquidSurface
                   radius={999}
                   className={clsx(styles.sendLiquid, !canSend && styles.sendLiquidIdle)}

@@ -1,0 +1,241 @@
+/* 花费胶囊：正文底部的一行小字，点开才是明细 */
+
+.wrap {
+  position: relative;
+  display: inline-flex;
+  margin-right: auto;
+}
+
+.anchor {
+  display: inline-flex;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+}
+
+.pillButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--dsw-alias-border-l1);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--dsw-alias-label-tertiary);
+  font: inherit;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  cursor: pointer;
+  outline: none;
+  transition:
+    color 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.pillButton:hover,
+.pillOpen .pillButton {
+  color: var(--dsw-alias-label-primary);
+  border-color: var(--dsw-alias-border-l3);
+}
+
+.pillButton:focus-visible {
+  border-color: var(--dsw-alias-brand-primary);
+  box-shadow: 0 0 0 2px var(--dsw-alias-interactive-bg-hover-accent);
+}
+
+/* 液面自带底色，胶囊的描边与底要清掉 */
+.pillButton {
+  background: transparent;
+}
+
+.pillIcon {
+  display: inline-flex;
+  color: var(--dsw-alias-label-caption);
+}
+
+.pillAmount {
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.pillPeriod {
+  padding-left: 7px;
+  border-left: 1px solid var(--dsw-alias-border-l1);
+  color: var(--dsw-alias-label-caption);
+  font-size: 11px;
+}
+
+/* ---------- 明细面板 ---------- */
+
+.panel {
+  position: fixed;
+  z-index: 60;
+  display: flex;
+  width: 322px;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: 14px 16px 12px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 18px;
+  background: var(--dsw-alias-bg-layer-2);
+  color: var(--dsw-alias-label-primary);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 18px 44px -20px rgba(0, 0, 0, 0.55);
+  overflow: auto;
+  animation: costIn 0.16s var(--ds-ease-in-out) both;
+}
+
+@keyframes costIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.headTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.badge {
+  padding: 1px 6px;
+  border: 1px solid var(--dsw-alias-border-l1);
+  border-radius: 6px;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 10.5px;
+  font-weight: 400;
+  line-height: 16px;
+}
+
+.headAmount {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.headNote {
+  margin-top: 4px;
+  color: var(--dsw-alias-label-caption);
+  font-size: 11.5px;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 14px;
+  padding-top: 13px;
+  border-top: 1px solid var(--dsw-alias-border-l1);
+}
+
+/* 一组用量：左边是名称，右边三行「单价 / 用量 / 金额」 */
+.group {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 4px;
+  align-items: start;
+}
+
+.groupHead {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12.5px;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.groupHead small {
+  color: var(--dsw-alias-label-caption);
+  font-size: 11px;
+}
+
+.groupRows {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0;
+}
+
+.groupRows > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.groupRows dt {
+  color: var(--dsw-alias-label-caption);
+  font-size: 11.5px;
+}
+
+.groupRows dd {
+  margin: 0;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.groupRows > div:last-child dd {
+  color: var(--dsw-alias-label-primary);
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 11px;
+  border-top: 1px solid var(--dsw-alias-border-l1);
+  color: var(--dsw-alias-label-caption);
+  font-size: 11.5px;
+}
+
+.footDot {
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--dsw-alias-label-dimmed);
+  border-radius: 50%;
+}
+
+.link {
+  margin-top: 8px;
+  color: var(--dsw-alias-brand-text);
+  font-size: 11.5px;
+  text-decoration: none;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+  .panel {
+    width: calc(100vw - 24px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
+  }
+}

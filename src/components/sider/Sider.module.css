@@ -373,12 +373,12 @@ body[data-ds-dark-theme] .sider[data-glass] .bottom {
   width: 100%;
 }
 
-/* 在液面上的「开启新对话」：底色与投影都交给液面 */
+/* 在液面上的「开启新对话」：底色与投影都交给液面，配色保持 v2 的浅灰玻璃 */
 .newChatOnLiquid,
 .newChatOnLiquid:hover {
   background: transparent;
   border-color: transparent;
-  color: #fff;
+  color: var(--dsw-alias-label-primary);
   box-shadow: none;
 }
 
@@ -390,4 +390,42 @@ body[data-ui='v3'] .sider {
 /* 会话行：v3 用圆角胶囊 + 左侧强调条，不再整块变色 */
 body[data-ui='v3'] .settings {
   border-radius: 12px;
+}
+
+/* v3：底部动作区用一条发丝线和工作区列表分开 */
+body[data-ui='v3'] .bottom {
+  padding-top: 8px;
+  border-top: 1px solid var(--v3-hairline, var(--dsw-alias-border-l1));
+}
+
+/* 分组标题：更小、更疏，像目录而不是标签 */
+body[data-ui='v3'] .sectionHeader {
+  padding: 10px 12px 6px;
+  color: var(--v3-ink-4, var(--dsw-alias-label-caption));
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* 导航行：圆角胶囊 + 悬停浮起 */
+body[data-ui='v3'] .settings {
+  border-radius: 10px;
+  transition:
+    background-color 0.16s ease,
+    color 0.16s ease;
+}
+
+body[data-ui='v3'] .settings:hover {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+/* 液面外壳是 flex 列的直接子项：不参与收缩，行高才不会被压扁 */
+body[data-ui='v3'] .bottom > div {
+  flex: none;
+}
+
+/* 液面外壳是 flex 列的直接子项：不参与收缩，行高才不会被压扁 */
+body[data-ui='v3'] .bottom > div {
+  flex: none;
 }

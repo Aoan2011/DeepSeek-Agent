@@ -415,6 +415,13 @@ body[data-ds-dark-theme] .wrapper[data-glass].home {
   background: transparent;
 }
 
+/* 金属外圈自己画底色：按钮透明，只留图标 */
+.sendButtonMetal,
+.sendButtonMetal:not(.disabled):hover {
+  background: transparent;
+  color: #fff;
+}
+
 .sendLiquid {
   flex: none;
   margin-left: 6px;
@@ -448,4 +455,11 @@ body[data-ui='v3'] .wrapper:focus-within {
   body[data-ui='v3'] .wrapper[data-glass] {
     background-color: var(--v3-surface, var(--dsw-specific-input-major));
   }
+}
+
+/* v3：工具栏按钮字号收小半档，和模型/权限选择器保持同一节奏 */
+body[data-ui='v3'] .toggle {
+  font-size: 12.5px;
+  height: 32px;
+  border-radius: 16px;
 }

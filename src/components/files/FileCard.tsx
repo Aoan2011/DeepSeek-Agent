@@ -19,6 +19,7 @@ export const FileCard = ({
   onRetry,
   onRemove,
   link,
+  onOpen,
 }: {
   name: string
   size: number
@@ -28,6 +29,8 @@ export const FileCard = ({
   onRemove?: () => void
   /** 打开原件的链接属性；由调用方按扩展名决定内嵌打开还是下载 */
   link?: AnchorHTMLAttributes<HTMLAnchorElement>
+  /** 提供时点击整卡打开应用内预览（代码/文本走 Monaco） */
+  onOpen?: () => void
 }) => {
   const t = useTranslate()
   const ext = getExtension(name)
@@ -51,7 +54,7 @@ export const FileCard = ({
         styles.card,
         onRemove && styles.editable,
         status === 'error' && (onRemove || onRetry) && styles.failed,
-        (onClick || fileLink) && styles.clickable
+        (onClick || fileLink || onOpen) && styles.clickable
       )}
       title={
         status === 'error'
@@ -67,7 +70,11 @@ export const FileCard = ({
         <div className={styles.caption}>{name}</div>
         <div className={styles.subCaption}>{description}</div>
       </div>
-      {fileLink ? <a {...fileLink} aria-label={name} /> : null}
+      {onOpen && status === 'done' ? (
+        <button type="button" className={styles.openOverlay} aria-label={name} onClick={onOpen} />
+      ) : fileLink ? (
+        <a {...fileLink} aria-label={name} />
+      ) : null}
       {onRemove ? (
         <button
           type="button"

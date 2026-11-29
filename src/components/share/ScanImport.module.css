@@ -1,0 +1,143 @@
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(420px, 100%);
+}
+
+/* 取景框：16:10 的圆角窗口，四角有描边，中间一条扫描线来回走 */
+.stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #000;
+  aspect-ratio: 16 / 10;
+}
+
+.video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.frame {
+  position: absolute;
+  inset: 14px;
+  border-radius: 12px;
+  pointer-events: none;
+}
+
+.corner {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border: 2px solid rgba(255, 255, 255, 0.82);
+  border-radius: 4px;
+}
+
+.corner:nth-child(1) {
+  top: 0;
+  left: 0;
+  border-right: none;
+  border-bottom: none;
+}
+
+.corner:nth-child(2) {
+  top: 0;
+  right: 0;
+  border-left: none;
+  border-bottom: none;
+}
+
+.corner:nth-child(3) {
+  bottom: 0;
+  left: 0;
+  border-right: none;
+  border-top: none;
+}
+
+.corner:nth-child(4) {
+  right: 0;
+  bottom: 0;
+  border-left: none;
+  border-top: none;
+}
+
+.scanLine {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: 18%;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, #3fddc7, transparent);
+  box-shadow: 0 0 18px rgba(63, 221, 199, 0.65);
+  animation: scanMove 2.4s var(--ds-ease-in-out) infinite alternate;
+}
+
+@keyframes scanMove {
+  from {
+    top: 18%;
+    opacity: 0.5;
+  }
+  to {
+    top: 82%;
+    opacity: 1;
+  }
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 13px;
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.hint {
+  margin: 0;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12.5px;
+  line-height: 19px;
+}
+
+.manual {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.manual input {
+  flex: 1;
+  min-width: 0;
+  height: var(--ds-control-height-m);
+  padding: 0 10px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 10px;
+  background: var(--dsw-alias-bg-base);
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 12.5px;
+  outline: none;
+}
+
+.manual input:focus {
+  border-color: var(--dsw-alias-brand-primary);
+}
+
+.privacy {
+  margin: 0;
+  color: var(--dsw-alias-label-caption);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scanLine {
+    animation: none;
+  }
+}

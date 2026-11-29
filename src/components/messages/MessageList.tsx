@@ -100,6 +100,19 @@ export const MessageList = ({
       ),
     [messages]
   )
+  // 每条回答对应它前面最近的一条提问：反馈到 issue 时要带上原问题
+  const questionByAnswer = useMemo(() => {
+    const map = new Map<string, string>()
+    let lastQuestion = ''
+    for (const message of messages) {
+      if (message.role === 'user') {
+        lastQuestion = questionText(message.content, message.files)
+      } else {
+        map.set(message.id, lastQuestion)
+      }
+    }
+    return map
+  }, [messages])
   const questionKey = questionItems.map((item) => item.id).join('|')
   const [activeId, setActiveId] = useState<string | null>(null)
 
@@ -303,6 +316,7 @@ export const MessageList = ({
                     busy={streaming}
                     versions={versions.get(message.id) ?? EMPTY_VERSIONS}
                     onSelectVersion={selectVersion}
+                    question={questionByAnswer.get(message.id)}
                   />
                 )
               )}

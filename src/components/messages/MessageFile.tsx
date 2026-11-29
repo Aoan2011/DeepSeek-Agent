@@ -7,6 +7,7 @@ import { IconPhotoErrorFill20, IconRefreshOutline16 } from '../base/icons.js'
 import { Tooltip } from '../base/Tooltip.js'
 import { FileCard } from '../files/FileCard.js'
 import { useFileView } from '../files/useFileView.js'
+import { openFilePreview } from '../files/filePreviewState.js'
 import styles from './MessageFile.module.css'
 
 /** 历史或失效附件的补传状态：只在还没有 serverId 时显示 */
@@ -132,6 +133,9 @@ export const MessageFile = ({
       error={errorText}
       onRetry={retry ?? undefined}
       link={upload ? undefined : view.link}
+      onOpen={() =>
+        openFilePreview({ name: file.name, size: file.size, id: file.id })
+      }
     />
   )
 }

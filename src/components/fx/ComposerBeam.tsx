@@ -39,9 +39,9 @@ export const ComposerBeam = ({
         theme={theme}
         active={active}
         borderRadius={radius}
-        strength={active ? 0.9 : 0.32}
-        brightness={active ? 1.35 : 1.1}
-        glowSize={active ? 1.15 : 0.9}
+        strength={active ? 0.95 : 0.4}
+        brightness={active ? 1.45 : 1.15}
+        glowSize={active ? 2 : 1.5}
         className={styles.beamWrap}
       >
         {children}

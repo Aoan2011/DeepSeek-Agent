@@ -1023,3 +1023,240 @@ body[data-ds-dark-theme] .slider input[type='range'] {
   font-size: 12px;
   line-height: 18px;
 }
+
+/* ---------- 价格与花费 ---------- */
+
+.costHero {
+  position: relative;
+  /* 内容区是 flex 列 + overflow:auto：卡片自己 overflow:hidden 会让 min-height 变 0，
+     被挤成一条缝，所以这里明确不参与收缩 */
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 16px 18px;
+  overflow: hidden;
+  border: 1px solid var(--dsw-alias-border-l1);
+  border-radius: 18px;
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgba(63, 221, 199, 0.12), transparent 58%),
+    radial-gradient(110% 130% at 0% 0%, rgba(123, 140, 255, 0.14), transparent 62%),
+    var(--dsw-alias-bg-skeleton);
+}
+
+.costHero[data-peak='true'] {
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgba(255, 176, 92, 0.16), transparent 58%),
+    radial-gradient(110% 130% at 0% 0%, rgba(255, 120, 120, 0.12), transparent 62%),
+    var(--dsw-alias-bg-skeleton);
+}
+
+.costHeroHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.costDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #3fddc7;
+  box-shadow: 0 0 0 3px rgba(63, 221, 199, 0.18);
+}
+
+.costDot[data-peak='true'] {
+  background: #ffb45c;
+  box-shadow: 0 0 0 3px rgba(255, 180, 92, 0.2);
+}
+
+.costPeriod {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.costModel {
+  margin-left: auto;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 11.5px;
+}
+
+.costHeroNote {
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12.5px;
+}
+
+.costHeroRates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 2px;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.costStats {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.costStat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border: 1px solid var(--dsw-alias-border-l1);
+  border-radius: 14px;
+  background: var(--dsw-alias-bg-layer-2);
+}
+
+.costStat span {
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 11.5px;
+}
+
+.costStat b {
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.costStat small {
+  color: var(--dsw-alias-label-caption);
+  font-size: 11px;
+}
+
+.costBudget {
+  flex: none;
+  margin-bottom: 16px;
+}
+
+.costBudgetHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.costBudgetHead b {
+  color: var(--dsw-alias-label-primary);
+}
+
+.costTrack {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--dsw-alias-bg-skeleton);
+}
+
+.costFill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--dsw-alias-brand-primary), #3fddc7);
+  transition: width 0.4s var(--ds-ease-in-out);
+}
+
+.costFillWarn {
+  background: linear-gradient(90deg, #ff9f43, #ff6b6b);
+}
+
+.priceTable {
+  flex: none;
+  margin-bottom: 16px;
+  padding: 4px 14px 8px;
+  border: 1px solid var(--dsw-alias-border-l1);
+  border-radius: 16px;
+  background: var(--dsw-alias-bg-layer-2);
+}
+
+.priceRow {
+  display: grid;
+  grid-template-columns: 1.1fr repeat(3, 1fr);
+  gap: 10px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--dsw-alias-border-l1);
+}
+
+.priceRow:last-of-type {
+  border-bottom: none;
+}
+
+.priceHead {
+  color: var(--dsw-alias-label-caption);
+  font-size: 11px;
+}
+
+.priceName {
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.priceCell {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.priceCell b {
+  font-weight: 500;
+}
+
+.priceCell span {
+  color: var(--dsw-alias-label-caption);
+  font-size: 10.5px;
+}
+
+.priceHead .priceCell {
+  align-items: flex-end;
+}
+
+.priceFoot {
+  padding-top: 8px;
+  color: var(--dsw-alias-label-caption);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+/* ---------- API Key：波纹绑定 ---------- */
+
+/*
+ * distortion-waves 要求两个视图都有不透明底，否则波纹会把设置页背后一起卷进去。
+ * 高度与圆角对齐，切换时不会跳。
+ */
+.keyStage {
+  position: relative;
+  isolation: isolate;
+  border-radius: 22px;
+}
+
+.keyStage .apiKeyInput,
+.keyStage .apiKeySaved {
+  border-radius: 22px;
+  background: var(--dsw-specific-input-major);
+}
+
+.keyStage .apiKeySaved {
+  padding-right: 8px;
+}
+
+.keyBoundHint {
+  margin-left: 10px;
+  color: var(--dsw-alias-label-caption);
+  font-size: 11.5px;
+  white-space: nowrap;
+}

@@ -126,9 +126,11 @@ export const Welcome = () => {
         {!isMobile ? (
           <LiquidRow
             className={clsx(styles.quick, styles.quickLiquid)}
-            radius={12}
+            radius={14}
+            blur={4}
             fill="var(--dsw-specific-input-major)"
-            style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}
+            shadow="inset 0 0 0 1px var(--dsw-alias-border-l1), 0 3px 10px -6px rgba(0, 0, 0, 0.28)"
+            style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12 }}
           >
             {quick.map((item, index) => (
               <button

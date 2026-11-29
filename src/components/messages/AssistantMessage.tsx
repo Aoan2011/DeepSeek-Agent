@@ -16,6 +16,8 @@ import { toggleSearchPanel, useSearchPanel } from '../search/searchPanelState.js
 import { ReadAloudButton } from './ReadAloudButton.js'
 import { CopyButton } from './CopyButton.js'
 import { ReplyArea } from './ReplyArea.js'
+import { CostPill } from './CostPill.js'
+import { MessageFeedback } from './MessageFeedback.js'
 import { ArtifactCard } from '../agent/ArtifactCard.js'
 import { WidgetCard } from '../agent/WidgetCard.js'
 import { PreviewCard, type PreviewMeta } from '../agent/PreviewCard.js'
@@ -40,6 +42,7 @@ export const AssistantMessage = memo(function AssistantMessage({
   busy,
   versions,
   onSelectVersion,
+  question,
 }: {
   sessionId: string
   message: AssistantMessageType
@@ -48,6 +51,8 @@ export const AssistantMessage = memo(function AssistantMessage({
   busy: boolean
   versions: MessageVersions
   onSelectVersion: SelectMessageVersion
+  /** 这一轮对应的提问，反馈到 GitHub issue 时带上 */
+  question?: string
 }) {
   const t = useTranslate()
   const fx = useFx()
@@ -183,12 +188,14 @@ export const AssistantMessage = memo(function AssistantMessage({
       ) : null}
       {streaming ? null : (
         <div className={styles.bottom}>
+          <CostPill message={message} />
           <BranchSwitcher versions={versions} disabled={busy} onSelect={onSelectVersion} />
           <div className={clsx(styles.actions, isLast && styles.alwaysShow)}>
             {copyText ? <CopyButton text={copyText} /> : null}
             {responseText && !refused ? (
               <ReadAloudButton messageId={message.id} text={responseText} />
             ) : null}
+            <MessageFeedback message={message} question={question} />
             <IconButton
               icon={<IconRefreshOutline16 />}
               tooltip={t('regenerate')}

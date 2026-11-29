@@ -1,6 +1,6 @@
 {
   "name": "deepseek-agent",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "DeepSeek Agent：能调用工具、连接本机与 MCP、预览工作区 diff 的静态 Agent。",
   "license": "MIT",
   "private": true,
@@ -22,6 +22,7 @@
     "bot-avatars": "^0.2.2",
     "clsx": "2.1.1",
     "diff": "5.2.2",
+    "distortion-waves": "^0.1.0",
     "fflate": "0.8.3",
     "idb": "8.0.3",
     "katex": "0.18.2",

@@ -188,6 +188,35 @@ export const IconLinkOutline14 = () => (
   </svg>
 )
 
+export const IconQrScanOutline16 = () => (
+  <svg width={16} height={16} viewBox="0 0 16 16" fill="none" aria-hidden>
+    <path d="M2 5.6V3.2A1.2 1.2 0 0 1 3.2 2h2.4M10.4 2h2.4A1.2 1.2 0 0 1 14 3.2v2.4M14 10.4v2.4A1.2 1.2 0 0 1 12.8 14h-2.4M5.6 14H3.2A1.2 1.2 0 0 1 2 12.8v-2.4" stroke="currentColor" strokeWidth={1.3} strokeLinecap="round" />
+    <path d="M2.8 8h10.4" stroke="currentColor" strokeWidth={1.3} strokeLinecap="round" opacity={0.55} />
+  </svg>
+)
+
+export const IconThumbUpOutline16 = () => (
+  <svg width={16} height={16} viewBox="0 0 16 16" fill="none" aria-hidden>
+    <path
+      d="M6.2 13.4H4.1a1.3 1.3 0 0 1-1.3-1.3V7.6a1.3 1.3 0 0 1 1.3-1.3h2.1m0 7.1V6.9l2.2-3.5a1 1 0 0 1 1.7 0l.5.9a2.4 2.4 0 0 1 .3 1.2v.9h2.1a1.3 1.3 0 0 1 1.3 1.5l-.7 4a1.3 1.3 0 0 1-1.3 1.1H6.2Z"
+      stroke="currentColor"
+      strokeWidth={1.2}
+      strokeLinejoin="round"
+    />
+  </svg>
+)
+
+export const IconThumbDownOutline16 = () => (
+  <svg width={16} height={16} viewBox="0 0 16 16" fill="none" aria-hidden>
+    <path
+      d="M9.8 2.6h2.1a1.3 1.3 0 0 1 1.3 1.3v4.5a1.3 1.3 0 0 1-1.3 1.3H9.8m0-7.1v7.1l-2.2 3.5a1 1 0 0 1-1.7 0l-.5-.9a2.4 2.4 0 0 1-.3-1.2v-.9H3a1.3 1.3 0 0 1-1.3-1.5l.7-4A1.3 1.3 0 0 1 3.7 2.6h6.1Z"
+      stroke="currentColor"
+      strokeWidth={1.2}
+      strokeLinejoin="round"
+    />
+  </svg>
+)
+
 export const IconLoadingOutline16 = () => {
   const gradientId = useId()
   return (

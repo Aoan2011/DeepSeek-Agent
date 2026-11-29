@@ -1,7 +1,12 @@
 import clsx from 'clsx'
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { useTranslate } from '../../i18n/index.js'
-import { IconPanelLeftOutline16, IconSettingsOutline16, NewChatIcon } from '../base/icons.js'
+import {
+  IconPanelLeftOutline16,
+  IconQrScanOutline16,
+  IconSettingsOutline16,
+  NewChatIcon,
+} from '../base/icons.js'
 import { IconFolder, IconSpark } from '../agent/ToolIcons.js'
 import { openAgentPanel } from '../agent/agentPanelState.js'
 import { openWorkspacePanel } from '../workspace/workspacePanelState.js'
@@ -20,6 +25,8 @@ import { openSettings } from '../settings/settingsDialogState.js'
 import { closeMobileSider, useMobileSider } from './mobileSiderState.js'
 import { SessionItem } from './SessionItem.js'
 import { UsageCard } from './UsageCard.js'
+import { ScanImport } from '../share/ScanImport.js'
+import { LiquidButtonShell } from '../fx/LiquidButtonShell.js'
 import { useLiquidGlass } from '../glass/useLiquidGlass.js'
 import { LiquidSurface } from '../fx/LiquidSurface.js'
 import { MetalWord } from '../fx/MetalWord.js'
@@ -35,6 +42,7 @@ export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
   const [now, setNow] = useState(Date.now)
   const groups = useMemo(() => groupSessions(sessions, now, t), [sessions, now, t])
   const [deleting, setDeleting] = useState<SessionSummary | null>(null)
+  const [scanning, setScanning] = useState(false)
   const [deletePending, setDeletePending] = useState(false)
   const desktopReady = useDesktop((state) => state.status === 'connected')
   const mcpReady = useMcp((state) =>
@@ -88,10 +96,10 @@ export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
         />
       </div>
       <LiquidSurface
-        radius={16}
+        radius={20}
         className={styles.newChatLiquid}
-        fill="var(--dsw-alias-button-primary-fill)"
-        shadow="0 12px 26px -14px var(--dsw-alias-button-primary-fill)"
+        fill="var(--dsw-alias-button-elevated-fill)"
+        shadow="inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 2px 4px rgba(0, 0, 0, 0.08)"
       >
         <button
           type="button"
@@ -125,38 +133,60 @@ export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
         </div>
       </div>
       <div className={styles.bottom}>
-        <button
-          type="button"
-          className={styles.settings}
-          onClick={() => {
-            openWorkspacePanel()
-            closeMobileSider()
-          }}
-        >
-          <span className={styles.settingsIcon}>
-            <IconFolder />
-          </span>
-          <span className={styles.settingsLabel}>{t('workspaceTitle')}</span>
-        </button>
-        <button type="button" className={styles.settings} onClick={() => openAgentPanel()}>
-          <span className={styles.settingsIcon}>
-            <IconSpark />
-          </span>
-          <span className={styles.settingsLabel}>{t('agentPanelTitle')}</span>
-          <span
-            className={styles.liveDot}
-            data-live={liveCount > 0}
-            title={liveCount > 0 ? t('agentConnected') : t('agentDisconnected')}
-          />
-        </button>
-        <button type="button" className={styles.settings} onClick={() => openSettings('general')}>
-          <span className={styles.settingsIcon}>
-            <IconSettingsOutline16 />
-          </span>
-          <span className={styles.settingsLabel}>{t('settings')}</span>
-        </button>
+        <LiquidButtonShell radius={12}>
+          <button
+            type="button"
+            className={styles.settings}
+            onClick={() => {
+              openWorkspacePanel()
+              closeMobileSider()
+            }}
+          >
+            <span className={styles.settingsIcon}>
+              <IconFolder />
+            </span>
+            <span className={styles.settingsLabel}>{t('workspaceTitle')}</span>
+          </button>
+        </LiquidButtonShell>
+        <LiquidButtonShell radius={12}>
+          <button type="button" className={styles.settings} onClick={() => openAgentPanel()}>
+            <span className={styles.settingsIcon}>
+              <IconSpark />
+            </span>
+            <span className={styles.settingsLabel}>{t('agentPanelTitle')}</span>
+            <span
+              className={styles.liveDot}
+              data-live={liveCount > 0}
+              title={liveCount > 0 ? t('agentConnected') : t('agentDisconnected')}
+            />
+          </button>
+        </LiquidButtonShell>
+        <LiquidButtonShell radius={12}>
+          <button
+            type="button"
+            className={styles.settings}
+            onClick={() => {
+              setScanning(true)
+              closeMobileSider()
+            }}
+          >
+            <span className={styles.settingsIcon}>
+              <IconQrScanOutline16 />
+            </span>
+            <span className={styles.settingsLabel}>{t('scanImport')}</span>
+          </button>
+        </LiquidButtonShell>
+        <LiquidButtonShell radius={12}>
+          <button type="button" className={styles.settings} onClick={() => openSettings('general')}>
+            <span className={styles.settingsIcon}>
+              <IconSettingsOutline16 />
+            </span>
+            <span className={styles.settingsLabel}>{t('settings')}</span>
+          </button>
+        </LiquidButtonShell>
         <UsageCard />
       </div>
+      <ScanImport open={scanning} onClose={() => setScanning(false)} />
       {deleting ? (
         <Modal
           title={t('deleteSessionModalContentTitle')}

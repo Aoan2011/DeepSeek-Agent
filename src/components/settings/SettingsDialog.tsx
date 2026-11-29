@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import {
   IconDarkOutline16,
   IconDataOutline16,
@@ -59,6 +59,7 @@ import {
   UiVersionSetting,
 } from './AppearanceSettings.js'
 import { SyncSetting } from './SyncSetting.js'
+import { CostSetting } from './CostSetting.js'
 import { GithubSetting } from './GithubSetting.js'
 import { SettingCell, ToggleCell } from './SettingCell.js'
 import { UsageSetting } from './UsageSetting.js'
@@ -88,6 +89,7 @@ const sections: { value: SettingsSection; label: TranslationKey; icon: ReactNode
     icon: <IconSettingsOutline16 />,
   },
   { value: 'appearance', label: 'settingsGroupAppearance', icon: <IconLightOutline16 /> },
+  { value: 'cost', label: 'settingsGroupCost', icon: <IconDataOutline16 /> },
   { value: 'sync', label: 'settingsGroupSync', icon: <IconLinkOutline14 /> },
   { value: 'agent', label: 'settingsGroupAgent', icon: <IconSpark /> },
   { value: 'workspace', label: 'settingsGroupWorkspace', icon: <IconFolder /> },
@@ -99,6 +101,13 @@ const SettingsContent = () => {
   const isMobile = useIsMobile()
   // 打开时按调用方指定的分组选中，之后在弹窗内切换
   const [section, setSection] = useState(() => useSettingsDialog.getState().section)
+  // 切换分组时回到顶部：上一组滚到一半的位置对下一组没有意义
+  const contentRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (contentRef.current) {
+      contentRef.current.scrollTop = 0
+    }
+  }, [section])
   // 切换分组不丢失正在输入的 API Key 与导入状态
   const apiKeyEditor = useApiKeyEditor()
   const historyImport = useHistoryImport()
@@ -134,7 +143,7 @@ const SettingsContent = () => {
             </button>
           ))}
         </div>
-        <div role="tabpanel" className={styles.content}>
+        <div ref={contentRef} role="tabpanel" className={styles.content}>
           {section === 'general' ? (
             <>
               <ThemeSetting />
@@ -156,6 +165,8 @@ const SettingsContent = () => {
               <AnimSpeedSetting />
               <AnimTogglesSetting />
             </>
+          ) : section === 'cost' ? (
+            <CostSetting />
           ) : section === 'sync' ? (
             <SyncSetting />
           ) : section === 'agent' ? (

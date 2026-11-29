@@ -6,6 +6,7 @@ import type { DraftAttachment } from '../../services/chat/drafts.js'
 import { IconCloseFill14, IconRefreshOutline16 } from '../base/icons.js'
 import { Tooltip } from '../base/Tooltip.js'
 import { FileCard } from '../files/FileCard.js'
+import { openFilePreview } from '../files/filePreviewState.js'
 import { useFileView } from '../files/useFileView.js'
 import styles from './ChatInput.module.css'
 
@@ -98,6 +99,9 @@ const AttachmentItem = ({
       error={error}
       onRetry={retry}
       onRemove={onRemove}
+      onOpen={() =>
+        openFilePreview({ name: item.file.name, size: item.file.size, file: item.file })
+      }
     />
   )
 }
