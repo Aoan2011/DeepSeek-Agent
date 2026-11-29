@@ -679,3 +679,105 @@
     flex: 1;
   }
 }
+
+/* ---------- 类型检查 ---------- */
+
+.typecheck {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border: 1px solid var(--dsw-alias-border-l1);
+  border-radius: 10px;
+  background: var(--dsw-alias-bg-layer-2);
+  color: var(--dsw-alias-label-secondary);
+  font-size: 11.5px;
+  line-height: 17px;
+}
+
+.typecheck[data-state='running'] {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.typecheck[data-state='passed'] {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.typecheck[data-state='failed'] {
+  border-color: rgba(248, 81, 73, 0.28);
+}
+
+.typecheckHead {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  list-style: none;
+  color: var(--dsw-alias-state-error-primary);
+}
+
+.typecheckHead::-webkit-details-marker {
+  display: none;
+}
+
+.typecheckDot {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--dsw-static-green-500);
+}
+
+.typecheck[data-state='running'] .typecheckDot {
+  background: var(--dsw-static-amber-500);
+  animation: typecheckPulse 1.2s ease-in-out infinite;
+}
+
+.typecheck[data-state='failed'] .typecheckDot {
+  background: var(--dsw-alias-state-error-primary);
+}
+
+@keyframes typecheckPulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.typecheckMeta {
+  color: var(--dsw-alias-label-caption);
+  font-size: 10.5px;
+}
+
+.typecheckList {
+  max-height: 220px;
+  margin: 8px 0 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+
+.typecheckList li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 5px 0;
+  border-top: 1px solid var(--dsw-alias-border-l1);
+}
+
+.typecheckPath {
+  color: var(--dsw-alias-label-tertiary);
+  font-family: var(--ds-font-family-code);
+  font-size: 10.5px;
+}
+
+.typecheckMessage {
+  color: var(--dsw-alias-label-secondary);
+  font-size: 11px;
+}

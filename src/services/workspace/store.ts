@@ -4,6 +4,7 @@ import { diffWorkspace } from './diff.js'
 import { deleteHandle, ensurePermission, loadHandle, saveHandle } from './handles.js'
 import { pickDirectory, readLocalWorkspace } from './local.js'
 import type { WorkspaceSnapshot, WorkspaceSource } from './types.js'
+import { runTypeCheck } from './typecheckState.js'
 
 export type BranchData = {
   head: Record<string, string>
@@ -415,6 +416,8 @@ export const openLocalWorkspace = async () => {
       error: Object.keys(local.files).length === 0 ? 'empty' : null,
     }))
     persistList()
+    // 打开文件夹后自动做一次类型检查；不阻塞面板渲染
+    runTypeCheck(id, local.files)
   } catch (error) {
     const aborted = error instanceof DOMException && error.name === 'AbortError'
     useWorkspace.setState({ loading: false, error: aborted ? null : 'open' })
@@ -445,6 +448,7 @@ export const refreshLocalWorkspace = async () => {
       truncated: local.truncated,
     }))
     useWorkspace.setState({ loading: false, error: null })
+    runTypeCheck(entry.id, local.files)
   } catch {
     useWorkspace.setState({ loading: false, error: 'open' })
   }

@@ -209,6 +209,8 @@ git push -f -u origin main
 
 「打开文件夹」走 File System Access API 读取本地目录（Chromium 系），并解析 `.git/HEAD`、`refs/heads` 与 `packed-refs` 得到分支列表。本地模式以**打开时的快照**为基线，用来看自己刚才改了什么；它不会替你执行 `git checkout`，也不会改写 `.git`。
 
+打开或刷新文件夹后会自动跑一次 **TypeScript 类型检查**：用 Monaco 自带的 TS worker，给每个 `.ts/.tsx` 建内存模型，读取项目 `tsconfig.json` 的 `jsx` / `target` / `paths` 等选项，同时做语法与语义诊断。工作区里没有 `node_modules`，所以「找不到模块 / 找不到 React 类型」这类缺包错误会被过滤，只留下真正的类型问题。上限 160 个文件、2 MB；结果显示在侧栏，通过时是一个绿点，失败时展开能看到 `文件:行:列` 与前 20 条消息。
+
 Agent 侧配套五个工具：`workspace_list_files`、`workspace_read_file`、`workspace_write_file`、`workspace_switch_branch`、`workspace_diff`。写文件与切分支默认走审批，落盘或切换后 diff 立刻刷新。
 
 ![Agent 使用工作区](docs/screenshots/workspace-tool.png)
@@ -402,7 +404,7 @@ google-chrome --pack-extension=extension --pack-extension-key=dist-ext/agent-bri
 | 新对话 | `metal-fx` | 侧栏唯一的主动作：v2 的浅灰玻璃底 + 一圈液态金属，同样带鼠标引力 |
 | 绑定 Key | `distortion-waves` | 验证通过的瞬间从「确定」向外扩一圈，换成「已绑定」；失败或没有 WebGL 时直接切换 |
 | 语音 | `voice-glow` / `voice-ring` | 桌面端录音时从输入框底部随声音升起的光；移动端换成屏幕中央的声纹环，替掉原来的柱状频谱 |
-| 品牌字 | CSS 金属渐变 | 侧栏与欢迎页的 DeepSeek Agent。`MetalText` 会在字形下留一份偏移副本，浅字在深底上就是重影，所以文字改为渐变 + 缓慢扫光；按钮与发送键的金属环仍由 `metal-fx` 负责 |
+| 品牌字 | `metal-fx` / CSS | 侧栏左上角用 `metal-fx` 的 MetalText；欢迎页的大字号用 CSS 金属渐变（画布遮罩在更大的字号下偏移更明显） |
 
 所有组件都是 `React.lazy` 动态导入：v2 下这些包不会被下载，切回 v2 时组件直接卸载，不留下后台 canvas 或 WebGL 上下文。「精简动效」开启后一律 `paused` 在静止帧——CSS 的 `animation-duration` 管不到 canvas。
 

@@ -690,4 +690,10 @@ export const en = {
   memoryPlaceholder: 'For example: call me Alex; answer in English; the main stack is React + TypeScript.',
   memoryAdd: 'Remember',
   memoryEmpty: 'No memories yet. The model also writes one when it judges something worth keeping.',
+  workspaceTypeChecking: 'Type checking…',
+  workspaceTypeCheckPassed: 'Type check passed · {count} files',
+  workspaceTypeCheckErrors: 'Type check: {count} errors',
+  workspaceTypeCheckFailed: 'Type check failed: {message}',
+  workspaceTypeCheckMore: '{count} more errors not shown',
+  workspaceTypeCheckSkipped: '{count} files skipped (over limit)',
 } satisfies Record<keyof typeof zh, string>

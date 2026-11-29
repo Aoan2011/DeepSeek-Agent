@@ -26,6 +26,13 @@
   width: 100%;
 }
 
+.metalText {
+  /* 不改 display / 字距：metal-fx 用这一层的行盒与 DOM 字形对齐画布 */
+  display: inline-block;
+  white-space: nowrap;
+  letter-spacing: normal;
+}
+
 .metalCss {
   display: inline-block;
   line-height: 1.2;

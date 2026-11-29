@@ -1,10 +1,46 @@
 import * as monaco from 'monaco-editor/esm/vs/editor/editor.api.js'
 import 'monaco-editor/esm/vs/editor/editor.all.js'
 import 'monaco-editor/esm/vs/basic-languages/monaco.contribution.js'
+import 'monaco-editor/esm/vs/language/typescript/monaco.contribution.js'
 
-/** 让 Monaco 在打包产物里找到自己的 worker */
+/** 让 Monaco 在打包产物里找到自己的 worker；TS 用独立 worker */
 window.MonacoEnvironment = {
-  getWorker: () => new Worker(new URL('./editorWorker.ts', import.meta.url), { type: 'module' }),
+  getWorker: (_moduleId, label) =>
+    label === 'typescript' || label === 'javascript'
+      ? new Worker(new URL('./tsWorker.ts', import.meta.url), { type: 'module' })
+      : new Worker(new URL('./editorWorker.ts', import.meta.url), { type: 'module' }),
+}
+
+let tsConfigured = false
+
+/** 工作区快照没有 node_modules：关掉严格模式、跳过库检查，只找真正的类型错误 */
+export const ensureTypeScriptDefaults = () => {
+  if (tsConfigured) {
+    return
+  }
+  tsConfigured = true
+  const ts = monaco.languages.typescript
+  ts.typescriptDefaults.setCompilerOptions({
+    allowNonTsExtensions: true,
+    target: ts.ScriptTarget.ES2020,
+    module: ts.ModuleKind.ESNext,
+    moduleResolution: ts.ModuleResolutionKind.NodeJs,
+    jsx: ts.JsxEmit.ReactJSX,
+    strict: false,
+    skipLibCheck: true,
+    noEmit: true,
+    esModuleInterop: true,
+    allowSyntheticDefaultImports: true,
+    isolatedModules: true,
+    lib: ['dom', 'dom.iterable', 'es2020'],
+  })
+  ts.typescriptDefaults.setDiagnosticsOptions({
+    noSemanticValidation: false,
+    noSyntaxValidation: false,
+    noSuggestionDiagnostics: true,
+  })
+  // 模型一创建就同步给 worker，避免类型检查时还看不到依赖文件
+  ts.typescriptDefaults.setEagerModelSync(true)
 }
 
 let defined = false

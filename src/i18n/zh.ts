@@ -681,4 +681,10 @@ export const zh = {
   memoryPlaceholder: '例如：称呼我为老王；默认用中文回答；项目主力技术栈是 React + TypeScript。',
   memoryAdd: '记住',
   memoryEmpty: '还没有记忆。模型在对话里判断值得长期保留时也会自己写入。',
+  workspaceTypeChecking: '类型检查中…',
+  workspaceTypeCheckPassed: '类型检查通过 · {count} 个文件',
+  workspaceTypeCheckErrors: '类型检查：{count} 个错误',
+  workspaceTypeCheckFailed: '类型检查失败：{message}',
+  workspaceTypeCheckMore: '还有 {count} 个错误未显示',
+  workspaceTypeCheckSkipped: '{count} 个文件超出上限，未检查',
 } as const

@@ -25,6 +25,7 @@ import {
 } from '../../services/workspace/store.js'
 import { canPickDirectory } from '../../services/workspace/local.js'
 import { DiffViewer } from './DiffViewer.js'
+import { TypeCheckNotice } from './TypeCheckNotice.js'
 import { buildFileTree, type FileNode } from './fileTree.js'
 import {
   closeWorkspacePanel,
@@ -393,6 +394,7 @@ export const WorkspacePanel = () => {
             </div>
           ) : null}
           {truncated ? <div className={styles.notice}>{t('workspaceTruncated')}</div> : null}
+          <TypeCheckNotice />
           <div className={styles.sidebarFoot}>
             <span>{t('workspaceFileCount', { count: Object.keys(files).length })}</span>
             <span className={styles.sourceTag} data-source={source}>
