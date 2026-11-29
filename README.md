@@ -4,7 +4,7 @@
 
 [![Deploy GitHub Pages](https://github.com/Aoan2011/DeepSeek-Agent/actions/workflows/pages.yml/badge.svg)](https://github.com/Aoan2011/DeepSeek-Agent/actions/workflows/pages.yml)
 [![CI](https://github.com/Aoan2011/DeepSeek-Agent/actions/workflows/ci.yml/badge.svg)](https://github.com/Aoan2011/DeepSeek-Agent/actions/workflows/ci.yml)
-[![Python](https://img.shields.io/badge/Python-3.10%2B-blue)](https://python.org)
+[![Python](https://img.shields.io/badge/Python-3.12%2B-blue)](https://python.org)
 [![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
 ![GitHub commit activity](https://img.shields.io/github/commit-activity/y/Aoan2011/DeepSeek-Agent)
 ![GitHub last commit](https://img.shields.io/github/last-commit/Aoan2011/DeepSeek-Agent)
@@ -17,6 +17,14 @@
 ![GitHub Tag](https://img.shields.io/github/v/tag/Aoan2011/DeepSeek-Agent)
 
 在 [deepseek-ai/chat-demo](https://github.com/deepseek-ai/chat-demo) 基础上做的 Agent 化改造：把纯聊天前端变成能**调用工具、连接本机、读取网页、接入 MCP、预览工作区改动**的助手。界面沿用原有设计语言，新增的动效、卡片与面板都建立在同一套 token 上。
+
+> [!NOTE]
+> 本项目使用**人工智能**辅助生成
+>
+> Python 3.10 & 3.11 is not longer supported, please use Python 3.12+.
+
+> [!CAUTION]
+> AI 生成的内容可能**不准确或不完整**，**请自行甄别**。**请勿**将本项目用于医疗、法律、金融等专业领域。
 
 ![欢迎页](docs/screenshots/welcome-light.png)
 
