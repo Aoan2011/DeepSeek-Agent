@@ -45,6 +45,10 @@ def _require(command: str, hint: str) -> str:
     return path
 
 
+def _applescript_string(value: str) -> str:
+    return value.replace("\\", "\\\\").replace('"', '\\"')
+
+
 def _run(cmd: list[str], timeout: int = 20) -> str:
     if not cmd:
         raise ComputerError("命令不能为空")
@@ -249,12 +253,12 @@ def type_text(text: str, submit: bool = False) -> str:
         raise ComputerError("text 不能为空")
     mode = ""
     if SYSTEM == "Darwin":
-        escaped = text.replace("\\", "\\\\").replace('"', '\\"')
+        escaped = _applescript_string(text)
         _run(
             [
                 "osascript",
                 "-e",
-                'tell application "System Events" to keystroke "%s"' % escaped,
+                f'tell application "System Events" to keystroke "{escaped}"',
             ]
         )
     elif SYSTEM == "Windows":
@@ -290,7 +294,7 @@ def press_keys(keys: str) -> str:
             "shift": "shift down",
         }
         holds = [modifiers[part] for part in parts[:-1] if part in modifiers]
-        script = f'tell application "System Events" to keystroke "{key}"'
+        script = f'tell application "System Events" to keystroke "{_applescript_string(key)}"'
         if holds:
             script += " using {" + ", ".join(holds) + "}"
         _run(["osascript", "-e", script])
@@ -356,11 +360,12 @@ def focus_window(title: str) -> str:
     if not title:
         raise ComputerError("title 不能为空")
     if SYSTEM == "Darwin":
+        escaped = _applescript_string(title)
         _run(
             [
                 "osascript",
                 "-e",
-                f'tell application "System Events" to set frontmost of process "{title}" to true',
+                f'tell application "System Events" to set frontmost of process "{escaped}" to true',
             ]
         )
     elif SYSTEM == "Windows":
