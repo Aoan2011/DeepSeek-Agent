@@ -21,6 +21,9 @@ import { closeMobileSider, useMobileSider } from './mobileSiderState.js'
 import { SessionItem } from './SessionItem.js'
 import { UsageCard } from './UsageCard.js'
 import { useLiquidGlass } from '../glass/useLiquidGlass.js'
+import { LiquidSurface } from '../fx/LiquidSurface.js'
+import { MetalWord } from '../fx/MetalWord.js'
+import { useFx } from '../fx/useFx.js'
 import styles from './Sider.module.css'
 
 /** 展开的侧边栏：名称与收起按钮、开启新对话、按时间分组的会话列表、底部设置；移动端放在抽屉里，收起按钮关闭抽屉 */
@@ -28,6 +31,7 @@ export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
   const t = useTranslate()
   const sessions = useChatStore((state) => state.sessions)
   const activeId = useChatStore((state) => state.activeId)
+  const fx = useFx()
   const [now, setNow] = useState(Date.now)
   const groups = useMemo(() => groupSessions(sessions, now, t), [sessions, now, t])
   const [deleting, setDeleting] = useState<SessionSummary | null>(null)
@@ -72,7 +76,9 @@ export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
   return (
     <div ref={glassRef} className={clsx(styles.sider, mobile && styles.mobile)}>
       <div className={styles.top}>
-        <div className={styles.appName}>{t('appName')}</div>
+        <div className={styles.appName}>
+          <MetalWord size={17}>{t('appName')}</MetalWord>
+        </div>
         <IconButton
           size="m"
           icon={<IconPanelLeftOutline16 />}
@@ -81,19 +87,26 @@ export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
           onClick={() => (mobile ? closeMobileSider() : setSiderCollapsed(true))}
         />
       </div>
-      <button
-        type="button"
-        className={styles.newChat}
-        onClick={() => {
-          newChat()
-          closeMobileSider()
-        }}
+      <LiquidSurface
+        radius={16}
+        className={styles.newChatLiquid}
+        fill="var(--dsw-alias-button-primary-fill)"
+        shadow="0 12px 26px -14px var(--dsw-alias-button-primary-fill)"
       >
-        <span className={styles.newChatIcon}>
-          <NewChatIcon />
-        </span>
-        {t('newChat')}
-      </button>
+        <button
+          type="button"
+          className={clsx(styles.newChat, fx.gooey && styles.newChatOnLiquid)}
+          onClick={() => {
+            newChat()
+            closeMobileSider()
+          }}
+        >
+          <span className={styles.newChatIcon}>
+            <NewChatIcon />
+          </span>
+          {t('newChat')}
+        </button>
+      </LiquidSurface>
       <div className={styles.listWrap}>
         <div className={styles.list}>
           {groups.map((group) => (

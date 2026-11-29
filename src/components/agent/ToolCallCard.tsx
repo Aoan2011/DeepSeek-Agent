@@ -7,6 +7,8 @@ import { detachTask } from '../../services/agent/tasks.js'
 import { IconChevronDownOutline14, IconChevronRightOutline14 } from '../base/icons.js'
 import { openWorkspaceFile } from '../workspace/workspacePanelState.js'
 import { toolIcon } from './ToolIcons.js'
+import { ThinkingOrbMark } from '../fx/ThinkingOrbMark.js'
+import { orbStateForTool } from '../fx/orbState.js'
 import { describeToolStatus } from './toolStatus.js'
 import styles from './ToolCallCard.module.css'
 
@@ -139,7 +141,16 @@ export const ToolCallCard = memo(function ToolCallCard({
         }}
         aria-expanded={open}
       >
-        <span className={styles.icon}>{toolIcon(call.name, call.source)}</span>
+        <span className={styles.icon}>
+          {call.status === 'running' ? (
+            <ThinkingOrbMark
+              state={orbStateForTool(call.name)}
+              fallback={toolIcon(call.name, call.source)}
+            />
+          ) : (
+            toolIcon(call.name, call.source)
+          )}
+        </span>
         <span className={styles.purpose}>{purpose || label}</span>
         {status.verb || status.target ? (
           <span className={styles.result}>

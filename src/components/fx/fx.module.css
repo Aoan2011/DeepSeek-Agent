@@ -1,0 +1,62 @@
+/* libraries.dev 组件的布局补齐：定位、尺寸与层级之外的东西交给库自己 */
+
+/* 20px 画布放进 16px 的图标槽，用负边距吃掉多出来的高度，不改变标题行基线 */
+.orb {
+  display: inline-flex;
+  flex: none;
+  margin: -2px 0 -2px -1px;
+  vertical-align: middle;
+}
+
+/* 头像的 overscan 会画出自身 1.5 倍，父级不能裁剪，否则跳跃和翻转会被切掉 */
+.bot {
+  flex: none;
+  margin: -4px;
+}
+
+/* 光束不裁剪子元素（pulse-outside），投影和内高光都留给输入框自己 */
+.beamWrap {
+  display: block;
+  width: 100%;
+  border-radius: inherit;
+  isolation: isolate;
+}
+
+.beamFallback {
+  width: 100%;
+}
+
+.metal {
+  display: inline-flex;
+  align-items: center;
+  letter-spacing: -0.01em;
+}
+
+.metalFallback {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--dsw-alias-label-primary);
+}
+
+/* 移动端录音：环占满输入框上半部分，提示文字压在下面 */
+.ringStage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  pointer-events: none;
+}
+
+.ringStage canvas {
+  display: block;
+}
+
+.ringHint {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--dsw-alias-label-tertiary);
+  letter-spacing: 0.02em;
+}

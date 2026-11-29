@@ -6,6 +6,7 @@ import { ensureKatex } from './services/markdown/katex.js'
 import './app/theme.css'
 import './app/global.css'
 import './app/look.css'
+import './app/v3.css'
 import './components/glass/glass.css'
 
 ensureKatex()

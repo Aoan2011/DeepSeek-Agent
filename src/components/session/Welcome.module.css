@@ -435,3 +435,40 @@ body[data-look='calm'][data-ds-dark-theme] .quickCard:hover {
   background: rgba(255, 255, 255, 0.04);
   border-color: var(--dsw-alias-border-l2);
 }
+
+/* ---------- v3：吉祥物 + 金属品牌字 ---------- */
+
+.mascot {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 6px;
+}
+
+.brand {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 14px;
+  letter-spacing: 0.02em;
+}
+
+/* 液面里的快捷卡片：底色与描边都交给液面，卡片只留文字 */
+:global(body[data-ui='v3']) .quickLiquid .quickCard {
+  width: 100%;
+  background: transparent;
+  border-color: transparent;
+}
+
+:global(body[data-ui='v3']) .quickLiquid .quickCard:hover {
+  background: transparent;
+}
+
+/* 液面会盖住卡片的悬停底色，用内部高光补偿 */
+:global(body[data-ui='v3']) .quickLiquid .quickCard::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--v3-sheen, linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent));
+  opacity: 0.9;
+  pointer-events: none;
+}

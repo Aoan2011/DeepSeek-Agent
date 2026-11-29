@@ -1,3 +1,4 @@
+import clsx from 'clsx'
 import { useSyncExternalStore } from 'react'
 import { useIsMobile } from '../../app/viewport.js'
 import { useTranslate } from '../../i18n/index.js'
@@ -11,12 +12,17 @@ import { useDesktop } from '../../services/agent/desktop/store.js'
 import { useMcp } from '../../services/agent/mcp/store.js'
 import { openAgentPanel } from '../agent/agentPanelState.js'
 import { IconDesktop, IconMcp, IconPuzzle, IconSpark } from '../agent/ToolIcons.js'
+import { AgentBot } from '../fx/AgentBot.js'
+import { LiquidRow } from '../fx/LiquidSurface.js'
+import { MetalWord } from '../fx/MetalWord.js'
+import { useFx } from '../fx/useFx.js'
 import styles from './Welcome.module.css'
 
 /** 新对话：问候语 + 能力概览 + 输入框。桌面端居中；移动端输入框吸底 */
 export const Welcome = () => {
   const t = useTranslate()
   const isMobile = useIsMobile()
+  const fx = useFx()
   const toolCount = useSyncExternalStore(
     subscribeTools,
     () => listTools().length,
@@ -48,6 +54,16 @@ export const Welcome = () => {
     <div className={styles.container}>
       {isMobile ? <MobileHeader /> : null}
       <div className={styles.welcome}>
+        {fx.bot ? (
+          <div className={styles.mascot}>
+            <AgentBot state="default" size={96} decorative />
+          </div>
+        ) : null}
+        {fx.on ? (
+          <div className={styles.brand}>
+            <MetalWord size={isMobile ? 16 : 18}>{t('appName')}</MetalWord>
+          </div>
+        ) : null}
         <div className={styles.badge}>
           <span className={styles.badgeDot} />
           Agent Runtime
@@ -108,7 +124,12 @@ export const Welcome = () => {
         </div>
 
         {!isMobile ? (
-          <div className={styles.quick}>
+          <LiquidRow
+            className={clsx(styles.quick, styles.quickLiquid)}
+            radius={12}
+            fill="var(--dsw-specific-input-major)"
+            style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}
+          >
             {quick.map((item, index) => (
               <button
                 key={item.key}
@@ -121,7 +142,7 @@ export const Welcome = () => {
                 <span className={styles.quickArrow}>↗</span>
               </button>
             ))}
-          </div>
+          </LiquidRow>
         ) : null}
         {isMobile ? <div className={styles.caveat}>{t('contentCaveat')}</div> : null}
       </div>

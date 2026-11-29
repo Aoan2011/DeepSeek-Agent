@@ -20,6 +20,9 @@ import { ArtifactCard } from '../agent/ArtifactCard.js'
 import { WidgetCard } from '../agent/WidgetCard.js'
 import { PreviewCard, type PreviewMeta } from '../agent/PreviewCard.js'
 import { useReplyView } from './useReplyView.js'
+import { AgentBot } from '../fx/AgentBot.js'
+import { ThinkingOrbMark } from '../fx/ThinkingOrbMark.js'
+import { useFx } from '../fx/useFx.js'
 import {
   BranchSwitcher,
   type MessageVersions,
@@ -47,6 +50,7 @@ export const AssistantMessage = memo(function AssistantMessage({
   onSelectVersion: SelectMessageVersion
 }) {
   const t = useTranslate()
+  const fx = useFx()
   const view = useReplyView(message, streaming)
   const panelEntry = useSearchPanel((state) => state.entry)
   const notice = streaming ? null : describeReply(message)
@@ -74,6 +78,11 @@ export const AssistantMessage = memo(function AssistantMessage({
   const summaryEntry = `${message.id}-summary`
   return (
     <div className={styles.message}>
+      {fx.bot ? (
+        <span className={styles.botSlot}>
+          <AgentBot state={streaming ? 'working' : 'default'} size={32} />
+        </span>
+      ) : null}
       {refused ? null : (
         <ReplyArea
           message={message}
@@ -110,9 +119,11 @@ export const AssistantMessage = memo(function AssistantMessage({
       ) : null}
       {waiting ? (
         <div className={styles.waiting}>
-          {[0, 1, 2].map((index) => (
-            <span key={index} className={styles.waitingDot} />
-          ))}
+          {fx.orbs ? (
+            <ThinkingOrbMark state="breathing" fallback={null} />
+          ) : (
+            [0, 1, 2].map((index) => <span key={index} className={styles.waitingDot} />)
+          )}
         </div>
       ) : null}
       {notice?.presentation === 'response' ? (

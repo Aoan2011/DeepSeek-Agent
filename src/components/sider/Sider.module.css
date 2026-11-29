@@ -364,3 +364,30 @@ body[data-ds-dark-theme] .sider[data-glass] .bottom {
     padding: 6px 8px 0;
   }
 }
+
+/* ---------- v3 ---------- */
+
+/* 液面容器要撑满侧栏宽度 */
+.newChatLiquid {
+  display: flex;
+  width: 100%;
+}
+
+/* 在液面上的「开启新对话」：底色与投影都交给液面 */
+.newChatOnLiquid,
+.newChatOnLiquid:hover {
+  background: transparent;
+  border-color: transparent;
+  color: #fff;
+  box-shadow: none;
+}
+
+body[data-ui='v3'] .sider {
+  background: var(--v3-raised, rgba(18, 20, 25, 0.72));
+  border-right: 1px solid var(--v3-hairline, rgba(255, 255, 255, 0.07));
+}
+
+/* 会话行：v3 用圆角胶囊 + 左侧强调条，不再整块变色 */
+body[data-ui='v3'] .settings {
+  border-radius: 12px;
+}

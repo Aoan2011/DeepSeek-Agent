@@ -43,6 +43,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--web-port", type=int, default=8890, help="静态站点端口，默认 8890")
     parser.add_argument("--mcp-config", type=Path, default=None, help="本地 MCP 配置 mcp.json")
     parser.add_argument("--allow-origin", action="append", default=[], help="额外允许的网页来源，可重复")
+    parser.add_argument(
+        "--lan",
+        action="store_true",
+        help="局域网模式：监听 0.0.0.0，其他设备可用同一令牌连接并同步对话",
+    )
     parser.add_argument("--no-tui", action="store_true", help="不渲染面板，仅输出日志")
     return parser.parse_args(argv)
 
@@ -56,7 +61,7 @@ def build_settings(args: argparse.Namespace) -> Settings:
     # 默认放行 ~/.skills，命令行再用 --allow-path 追加
     allowed_paths = [*default_allowed_paths(), *args.allow_path]
     return Settings(
-        host=args.host,
+        host="0.0.0.0" if args.lan else args.host,
         port=args.port,
         token=token,
         sandbox=sandbox,
@@ -66,6 +71,7 @@ def build_settings(args: argparse.Namespace) -> Settings:
         allowed_origins=args.allow_origin,
         mcp_config=args.mcp_config,
         allow_shell=not args.no_shell,
+        lan=args.lan,
     )
 
 

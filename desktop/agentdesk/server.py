@@ -21,6 +21,7 @@ from . import tools
 from .config import ORIGIN_HINT, Settings
 from .mcp_bridge import McpHub
 from .sandbox import Sandbox
+from .sync import SyncHub
 from .tools import ToolContext
 
 
@@ -44,6 +45,7 @@ class AppState:
     logs: deque[LogEntry] = field(default_factory=lambda: deque(maxlen=120))
     started_at: float = field(default_factory=time.time)
     clients: dict[str, str] = field(default_factory=dict)
+    sync: SyncHub = field(default_factory=SyncHub)
 
     def log(self, tool: str, detail: str, ms: int, ok: bool, client: str = "") -> None:
         self.calls += 1
@@ -61,9 +63,21 @@ class AppState:
         )
 
 
-def origin_allowed(origin: str | None, extras: list[str]) -> bool:
+def origin_allowed(origin: str | None, extras: list[str], lan: bool = False) -> bool:
     if not origin:
         return True
+    # --lan：同一网段的其他设备会用 http://192.168.x.x:port 打开页面，
+    # 令牌已经在握手阶段校验过，这里只放行私网来源，公网域名仍然拒绝
+    if lan:
+        parsed_lan = urlparse(origin)
+        host_lan = parsed_lan.hostname or ""
+        if parsed_lan.scheme in ("http", "https") and (
+            host_lan.startswith("192.168.")
+            or host_lan.startswith("10.")
+            or host_lan.startswith("172.")
+            or host_lan in ("localhost", "127.0.0.1", "::1")
+        ):
+            return True
     if origin == "null":
         return True
     parsed = urlparse(origin)
@@ -123,15 +137,18 @@ class AgentServer:
                     continue
                 if "id" not in payload:
                     continue  # 通知不需要响应
-                response = await self.dispatch(payload, client)
+                response = await self.dispatch(payload, client, connection)
                 await connection.send(json.dumps(response, ensure_ascii=False))
         except ConnectionClosed:
             pass
         finally:
             self.state.connections = max(0, self.state.connections - 1)
             self.state.clients.pop(client, None)
+            self.state.sync.leave(connection)
 
-    async def dispatch(self, payload: dict[str, Any], client: str) -> dict[str, Any]:
+    async def dispatch(
+        self, payload: dict[str, Any], client: str, connection: ServerConnection
+    ) -> dict[str, Any]:
         message_id = payload.get("id")
         method = payload.get("method")
         params = payload.get("params") or {}
@@ -148,6 +165,21 @@ class AgentServer:
                 result = await self.call_tool(name, arguments, client)
                 return self._ok(message_id, result)
             if method == "ping":
+                return self._ok(message_id, {})
+            if method == "sync/join":
+                name = str(params.get("name") or "")
+                return self._ok(message_id, await self.state.sync.join(connection, name))
+            if method == "sync/pull":
+                try:
+                    since = int(params.get("since") or 0)
+                except (TypeError, ValueError):
+                    since = 0
+                return self._ok(message_id, self.state.sync.pull(since))
+            if method == "sync/push":
+                changes = params.get("changes")
+                return self._ok(message_id, await self.state.sync.push(changes, connection))
+            if method == "sync/leave":
+                self.state.sync.leave(connection)
                 return self._ok(message_id, {})
             return self._error(message_id, -32601, f"未知方法：{method}")
         except Exception as error:  # noqa: BLE001 - 兜底，避免连接中断
@@ -232,7 +264,7 @@ class AgentServer:
         if token != self.state.settings.token:
             return connection.respond(HTTPStatus.UNAUTHORIZED, "invalid token\n")
         origin = request.headers.get("Origin")
-        if not origin_allowed(origin, self.state.settings.allowed_origins):
+        if not origin_allowed(origin, self.state.settings.allowed_origins, self.state.settings.lan):
             return connection.respond(
                 HTTPStatus.FORBIDDEN, f"origin not allowed\n{ORIGIN_HINT}\n"
             )

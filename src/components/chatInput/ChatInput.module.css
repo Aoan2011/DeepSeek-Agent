@@ -406,3 +406,46 @@ body[data-ds-dark-theme] .wrapper[data-glass].home {
     cursor: not-allowed;
   }
 }
+
+/* ---------- v3 ---------- */
+
+/* 液面里的发送键：底色交给液面，按钮只留图标 */
+.sendButtonLiquid,
+.sendButtonLiquid:not(.disabled):hover {
+  background: transparent;
+}
+
+.sendLiquid {
+  flex: none;
+  margin-left: 6px;
+}
+
+/* 不可发送时液面收成一层薄薄的底，不再发光 */
+.sendLiquidIdle {
+  opacity: 0.75;
+}
+
+/* 移动端录音：把输入框撑高，给中间的声纹环留出位置 */
+.wrapper[data-ring='true'] {
+  min-height: 172px;
+}
+
+/* v3 的输入框：更大的圆角、更厚的边缘高光，和面板一起读作一层玻璃 */
+body[data-ui='v3'] .wrapper {
+  border-radius: 26px;
+  box-shadow:
+    inset 0 1px 0 var(--v3-sheen, rgba(255, 255, 255, 0.08)),
+    0 18px 40px -24px rgba(0, 0, 0, 0.6);
+}
+
+body[data-ui='v3'] .wrapper:focus-within {
+  border-color: rgba(123, 140, 255, 0.42);
+}
+
+/* 没有 backdrop-filter 的浏览器（旧版、远程桌面、禁用 GPU）：直接给实底，
+   否则液态玻璃只剩一层很淡的白，正文会从输入框里透出来 */
+@supports not ((backdrop-filter: blur(4px)) or (-webkit-backdrop-filter: blur(4px))) {
+  body[data-ui='v3'] .wrapper[data-glass] {
+    background-color: var(--v3-surface, var(--dsw-specific-input-major));
+  }
+}

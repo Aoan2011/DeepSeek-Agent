@@ -19,6 +19,7 @@ import { clearUserPrompts } from '../agent/userPrompt.js'
 import { mockStreamMessage } from '../agent/mock.js'
 import { appendBranch, getVisibleMessages, normalizeSession, selectVersion } from './branches.js'
 import * as db from './db.js'
+import { mergeSession } from '../sync/merge.js'
 import {
   beginLiveRun,
   finishLiveRun,
@@ -501,6 +502,55 @@ export const newChat = () => {  if (!get().importingHistory) {
     set({ activeId: null })
     trimSessionCache()
   }
+}
+
+/**
+ * 应用局域网同步来的会话：逐条与本地合并后落盘。
+ *
+ * 只写真正有变化的会话（mergeSession 无变化时返回原对象），
+ * 正在生成的会话跳过——半截的回答推来推去只会互相覆盖。
+ */
+export const applySyncedSessions = async (incoming: Session[]): Promise<number> => {
+  if (incoming.length === 0 || get().importingHistory) {
+    return 0
+  }
+  const streaming = get().streaming
+  let changed = 0
+  for (const remote of incoming) {
+    if (Object.hasOwn(streaming, remote.id)) {
+      continue
+    }
+    const local = getSession(remote.id)
+    const merged = mergeSession(local, remote)
+    if (merged === local) {
+      continue
+    }
+    set((state) => ({
+      sessionCache: { ...state.sessionCache, [merged.id]: merged },
+      sessions: sortSessions([
+        toSessionSummary(merged),
+        ...state.sessions.filter((item) => item.id !== merged.id),
+      ]),
+    }))
+    try {
+      await db.saveSession(merged)
+      changed += 1
+    } catch (error) {
+      db.reportStorageError('sync session')(error)
+    }
+  }
+  return changed
+}
+
+/** 应用远端删除：走和手动删除同一条路径，顺带清理草稿与生成中的请求 */
+export const applySyncedDeletions = async (ids: string[]): Promise<number> => {
+  let removed = 0
+  for (const id of ids) {
+    if (await removeSessionData(id)) {
+      removed += 1
+    }
+  }
+  return removed
 }
 
 /** 不切换界面的详情读取：分享、导出这类动作需要完整消息但不想打断当前会话 */

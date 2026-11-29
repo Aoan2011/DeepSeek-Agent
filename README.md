@@ -252,6 +252,26 @@ python -m agentdesk --serve-web ../dist   # 同时托管构建产物
 http://localhost:8090/?desktop=ws%3A//127.0.0.1%3A8765&token=<令牌>
 ```
 
+### 桌面端作为局域网中转
+
+加 `--lan` 让桌面端监听所有网卡，同一网段的其他设备就能用同一个令牌接入，并在 **设置 → 同步** 里互相合并对话：
+
+```sh
+python -m agentdesk --lan --serve-web ../dist
+# 其他设备打开 http://<桌面端 IP>:8890 → 设置 → 同步 → 填令牌 → 连接
+```
+
+中转只保存每个会话最后一份快照，合并发生在网页端。规则写死在 `src/services/sync/merge.ts`：
+
+- 消息按 id 取并集，绝不整段替换；
+- 同一条消息两边都有时，已完成的回答优先于生成中/出错的，再比正文长度，相等保留本机；
+- 顺序沿用本机数组，远端独有的消息按 `createdAt` 追加，避免打乱已选的分支；
+- 标题后写胜出，但对方的「新对话」占位名不会覆盖真实标题；
+- 删除写成墓碑（保存在 localStorage，保留 90 天），时间更晚才生效，所以不会「A 删了、B 又推回来」；
+- 正在生成的会话跳过，结束后 `updatedAt` 变化会再推一次；单个会话超过 1.5 MB（通常是工具图片）跳过并在设置里提示。
+
+附件原件不随对话传输：IndexedDB 里的 blob 留在原设备，另一端只显示文件名。中转本身只在内存里存快照，桌面端重启后缓存清空，各设备的本地记录不受影响。
+
 提供 48 个本机工具，连接后工具面板会出现独立的「本机桌面端」分组。
 
 文件与执行（9 个）：`desk_fs_read`、`desk_fs_list`、`desk_fs_stat`、`desk_fs_write`、`desk_fs_delete`、`desk_fs_move`、`desk_shell_exec`、`desk_python_exec`、`desk_system_info`。
@@ -364,6 +384,23 @@ google-chrome --pack-extension=extension --pack-extension-key=dist-ext/agent-bri
 
 > 客户端不会在每个请求上重复 `MCP-Protocol-Version` 头：它会触发跨域预检，而很多服务器没有在 `Access-Control-Allow-Headers` 里放行。协议版本在 `initialize` 的 body 中声明，服务端据此协商。
 
+## v3 界面（libraries.dev）
+
+界面上有两套版本，设置 → 外观与动效 → **界面版本** 切换，默认 v3。v2 是原来的克制版：单色底、发丝线、静态图标。v3 用 [libraries.dev](https://libraries.dev) 的组件重做了输入框、按钮、头像与思考状态，并且**每一处都可以单独关掉**——低配机器、远程桌面、或者单纯不喜欢某个动效时，不用整体退回 v2。
+
+| 位置 | 组件 | 用在哪 |
+| --- | --- | --- |
+| 输入框 | `border-beam` | 生成中沿输入框边缘亮起一圈光；主题可在设置里选，默认 `pulse + colorful`（不转圈，只在原地呼吸） |
+| 思考状态 | `thinking-orbs` | 标题与工具行的点阵光球，按当前动作换形态：搜索是扫描经线、跑代码是分带错位、写正文是飘带、规划是编股、连服务是星座 |
+| 助手头像 | `bot-avatars` | 消息左侧的动画机器人，生成时跳动、结束后待机；造型 / 材质 / 帽子 / 眼镜 / 颜色都能在设置里换 |
+| 按钮 | `liquid-gooey` | 主按钮、发送键、新建对话与快捷提示卡共用一层缓慢起伏的液面；成排的按钮在缝隙间连成一片 |
+| 语音 | `voice-glow` / `voice-ring` | 桌面端录音时从输入框底部随声音升起的光；移动端换成屏幕中央的声纹环，替掉原来的柱状频谱 |
+| 品牌字 | `metal-fx` | 侧栏与欢迎页的 DeepSeek Agent，液态金属材质，跟随深浅色 |
+
+所有组件都是 `React.lazy` 动态导入：v2 下这些包不会被下载，切回 v2 时组件直接卸载，不留下后台 canvas 或 WebGL 上下文。「精简动效」开启后一律 `paused` 在静止帧——CSS 的 `animation-duration` 管不到 canvas。
+
+**回到底部**：向上翻阅时，输入框正上方会出现一枚胶囊按钮，上面带当前生成状态的迷你光球。它的位置按输入框的实际高度算（`ResizeObserver`），附件、审批面板把输入框撑高时不会压住正文。
+
 ## 实时反馈与思考强度
 
 **底部状态条**每 1 秒刷新一次，展示本轮请求的输入 / 输出 token、首字延迟、缓存命中率、生成速度与总用时；数字变化时会先模糊、轻轻上跳再落位。工具循环的每一轮会累加到同一条记录，`×2` 表示本轮已经走了两次模型请求。
@@ -468,8 +505,10 @@ src/
   services/api/models.ts 远端模型列表与缓存
   services/chat/liveStats.ts  实时用量、首字与速度统计
   services/markdown/     GFM 解析与自定义语法
+  services/sync/         局域网同步：协议、合并规则、墓碑
+  components/fx/         libraries.dev 组件封装（v3 才加载）
 desktop/                 Python 桌面端
-  agentdesk/             config / sandbox / tools / computer / server / tui / mcp_bridge
+  agentdesk/             config / sandbox / tools / computer / server / tui / mcp_bridge / sync
   tools/                 文档截图辅助脚本
 extension/               MV3 浏览器扩展
 docs/screenshots/        文档配图

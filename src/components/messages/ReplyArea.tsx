@@ -33,6 +33,9 @@ import { Markdown } from '../markdown/Markdown.js'
 import { SiteThumbnails } from '../search/SiteLogo.js'
 import { toggleSearchPanel, useSearchPanel } from '../search/searchPanelState.js'
 import { ToolCallCard } from '../agent/ToolCallCard.js'
+import { ThinkingOrbMark } from '../fx/ThinkingOrbMark.js'
+import { orbStateForReply } from '../fx/orbState.js'
+import { useFx } from '../fx/useFx.js'
 import styles from './ReplyArea.module.css'
 import './thinking.markdown.css'
 
@@ -66,6 +69,7 @@ export const ReplyArea = memo(function ReplyArea({
   hasResponse: boolean
 }) {
   useTranslate()
+  const fx = useFx()
   const [open, setOpen] = useState(true)
   const titleActive = streaming && !hasResponse
   useTicker(titleActive, 1000)
@@ -81,7 +85,14 @@ export const ReplyArea = memo(function ReplyArea({
       {title ? (
         <div className={styles.title} onClick={() => setOpen((value) => !value)}>
           <span className={clsx(styles.titleIcon, stopped && styles.stoppedIcon)}>
-            <IconThinkOutline16 />
+            {titleActive && fx.orbs ? (
+              <ThinkingOrbMark
+                state={orbStateForReply(view.steps, streaming, hasResponse)}
+                fallback={<IconThinkOutline16 />}
+              />
+            ) : (
+              <IconThinkOutline16 />
+            )}
           </span>
           <span className={clsx(styles.titleText, titleActive && styles.shimmer)}>{title}</span>
           {open ? <IconChevronDownOutline14 /> : <IconChevronRightOutline14 />}
@@ -106,10 +117,7 @@ export const ReplyArea = memo(function ReplyArea({
 })
 
 const stepKey = (step: Step, index: number) =>
-  step.type === 'thinking' ||
-  step.type === 'text' ||
-  step.type === 'search' ||
-  step.type === 'tool'
+  step.type === 'thinking' || step.type === 'text' || step.type === 'search' || step.type === 'tool'
     ? step.key
     : `${step.type}-${index}`
 

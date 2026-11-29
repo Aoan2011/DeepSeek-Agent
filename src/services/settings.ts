@@ -36,6 +36,78 @@ export type LookPreference = 'calm' | 'aurora'
 /** 玻璃强度：liquid 折射液态玻璃，frost 普通毛玻璃，off 纯色 */
 export type GlassPreference = 'liquid' | 'frost' | 'off'
 
+/** 界面版本：v2 是原有的克制版，v3 是 libraries.dev 特效版 */
+export type UiVersion = 'v2' | 'v3'
+
+/**
+ * 输入框边缘光束的主题。
+ *
+ * 前半段是 beam 的 Family（pulse 呼吸 / rotate 绕边 / line 底边），
+ * 后半段是配色。默认 pulse + colorful：不转圈、只在原地呼吸，色带最全。
+ */
+export type BeamPreset =
+  | 'pulse-colorful'
+  | 'pulse-mono'
+  | 'pulse-ocean'
+  | 'orbit-colorful'
+  | 'orbit-ocean'
+  | 'orbit-forest'
+  | 'line-colorful'
+  | 'line-ice'
+  | 'line-gold'
+
+/** 逐项特效开关；v3 才有意义，v2 下整体不生效 */
+export type FxSettings = {
+  /** v3 总开关：关掉后 v3 只剩版式，不加载任何 canvas / WebGL */
+  enabled: boolean
+  /** 生成中沿输入框边缘的流光 */
+  beam: boolean
+  /** 思考 / 搜索 / 执行时的点阵光球 */
+  orbs: boolean
+  /** 助手消息前的动画头像 */
+  bot: boolean
+  /** 按钮与分段控件的液态表面 */
+  gooey: boolean
+  /** 录音光晕与移动端声纹环 */
+  voice: boolean
+  /** 标题、品牌字的液态金属 */
+  metal: boolean
+}
+
+export const DEFAULT_FX: FxSettings = {
+  enabled: true,
+  beam: true,
+  orbs: true,
+  bot: true,
+  gooey: true,
+  voice: true,
+  metal: true,
+}
+
+/** bot-avatars 的免费造型；十八种里挑出辨识度最高的八个放进设置 */
+export type BotShape = 'clover' | 'flower' | 'star' | 'ghost' | 'mech' | 'droid' | 'cat' | 'cloud'
+
+/** 头像外观；默认毛绒 + 三叶草，和 DeepSeek 的蓝色调最接近 */
+export type BotLook = {
+  shape: BotShape
+  shading: 'fabric' | 'plastic'
+  /** null 表示用造型自带的配色 */
+  color: string | null
+  hat: 'none' | 'beret' | 'beanie' | 'party' | 'crown'
+  glasses: 'none' | 'round' | 'square' | 'shades'
+}
+
+export const DEFAULT_BOT: BotLook = {
+  shape: 'clover',
+  shading: 'fabric',
+  color: null,
+  hat: 'none',
+  glasses: 'none',
+}
+
+/** 光束主题的默认值：pulse + colorful */
+export const DEFAULT_BEAM: BeamPreset = 'pulse-colorful'
+
 /** 本机设置，存 localStorage：API Key、语言、主题、位置、朗读音色、深度思考与智能搜索开关、侧边栏收起状态 */
 type Settings = {
   apiKey: string | null
@@ -74,6 +146,14 @@ type Settings = {
   look: LookPreference
   /** 液态玻璃强度 */
   glass: GlassPreference
+  /** 界面版本：v2 原版，v3 特效版 */
+  uiVersion: UiVersion
+  /** v3 逐项特效开关 */
+  fx: FxSettings
+  /** 输入框光束主题 */
+  beamTheme: BeamPreset
+  /** 助手头像外观 */
+  bot: BotLook
   /** token 统计方式 */
   tokenCounter: TokenCounterMode
   /** 一轮里最多同时执行多少个工具；1 表示顺序执行 */
@@ -107,6 +187,10 @@ const KEYS = {
   animSpeed: 'chat-agent:anim-speed',
   look: 'chat-agent:look',
   glass: 'chat-agent:glass',
+  uiVersion: 'chat-agent:ui-version',
+  fx: 'chat-agent:fx',
+  beamTheme: 'chat-agent:beam-theme',
+  bot: 'chat-agent:bot',
   tokenCounter: 'chat-agent:token-counter',
   parallelTools: 'chat-agent:parallel-tools',
   backgroundTools: 'chat-agent:background-tools',
@@ -237,6 +321,79 @@ export const MAX_TEMPERATURE = 2
 export const MIN_TOP_P = 0
 export const MAX_TOP_P = 1
 
+const BEAM_PRESETS: BeamPreset[] = [
+  'pulse-colorful',
+  'pulse-mono',
+  'pulse-ocean',
+  'orbit-colorful',
+  'orbit-ocean',
+  'orbit-forest',
+  'line-colorful',
+  'line-ice',
+  'line-gold',
+]
+
+const BOT_SHAPES: BotShape[] = [
+  'clover',
+  'flower',
+  'star',
+  'ghost',
+  'mech',
+  'droid',
+  'cat',
+  'cloud',
+]
+const BOT_SHADINGS: BotLook['shading'][] = ['fabric', 'plastic']
+const BOT_HATS: BotLook['hat'][] = ['none', 'beret', 'beanie', 'party', 'crown']
+const BOT_GLASSES: BotLook['glasses'][] = ['none', 'round', 'square', 'shades']
+
+/** 只接受已知取值：旧版本存过、或手工改过 localStorage 时回落到默认值 */
+const pick = <T extends string>(value: unknown, allowed: T[], fallback: T): T =>
+  typeof value === 'string' && (allowed as string[]).includes(value) ? (value as T) : fallback
+
+function readFx(): FxSettings {
+  try {
+    const saved = JSON.parse(read(KEYS.fx) ?? 'null') as Partial<FxSettings> | null
+    if (!saved || typeof saved !== 'object') {
+      return DEFAULT_FX
+    }
+    return {
+      enabled: saved.enabled !== false,
+      beam: saved.beam !== false,
+      orbs: saved.orbs !== false,
+      bot: saved.bot !== false,
+      gooey: saved.gooey !== false,
+      voice: saved.voice !== false,
+      metal: saved.metal !== false,
+    }
+  } catch {
+    return DEFAULT_FX
+  }
+}
+
+function readBeamTheme(): BeamPreset {
+  return pick(read(KEYS.beamTheme), BEAM_PRESETS, DEFAULT_BEAM)
+}
+
+function readBot(): BotLook {
+  try {
+    const saved = JSON.parse(read(KEYS.bot) ?? 'null') as Partial<BotLook> | null
+    if (!saved || typeof saved !== 'object') {
+      return DEFAULT_BOT
+    }
+    return {
+      shape: pick(saved.shape, BOT_SHAPES, DEFAULT_BOT.shape),
+      shading: pick(saved.shading, BOT_SHADINGS, DEFAULT_BOT.shading),
+      color:
+        typeof saved.color === 'string' && /^#[0-9a-f]{6}$/i.test(saved.color) ? saved.color : null,
+      hat: pick(saved.hat, BOT_HATS, DEFAULT_BOT.hat),
+      glasses: pick(saved.glasses, BOT_GLASSES, DEFAULT_BOT.glasses),
+    }
+  } catch {
+    return DEFAULT_BOT
+  }
+}
+
 export const useSettings = create<Settings>(() => ({
   apiKey: read(KEYS.apiKey),
   locale: initialLocale(),
@@ -262,14 +419,14 @@ export const useSettings = create<Settings>(() => ({
   // 默认中性克制：极光那套太像「AI 生成的落地页」，需要的用户在设置里切回来
   look: read(KEYS.look) === 'aurora' ? 'aurora' : 'calm',
   // 默认液态玻璃（侧栏、输入框、右侧导航）；设置等大面板始终是普通毛玻璃
-  glass:
-    read(KEYS.glass) === 'off'
-      ? 'off'
-      : read(KEYS.glass) === 'frost'
-        ? 'frost'
-        : 'liquid',
+  glass: read(KEYS.glass) === 'off' ? 'off' : read(KEYS.glass) === 'frost' ? 'frost' : 'liquid',
   // 精确词表 1.5MB，默认走估算，需要时在设置里切换
   tokenCounter: read(KEYS.tokenCounter) === 'exact' ? 'exact' : 'fast',
+  // v3 是新的默认界面；老用户想回去在设置里切到 v2
+  uiVersion: read(KEYS.uiVersion) === 'v2' ? 'v2' : 'v3',
+  fx: readFx(),
+  beamTheme: readBeamTheme(),
+  bot: readBot(),
   parallelTools: clampParallel(Number(read(KEYS.parallelTools) ?? 4)),
   // 默认开启：长任务在后台跑，界面不被占住
   backgroundTools: read(KEYS.backgroundTools) !== 'false',
@@ -458,6 +615,31 @@ export const setLook = (look: LookPreference) => {
 export const setGlass = (glass: GlassPreference) => {
   write(KEYS.glass, glass)
   useSettings.setState({ glass })
+}
+
+export const setUiVersion = (uiVersion: UiVersion) => {
+  write(KEYS.uiVersion, uiVersion)
+  useSettings.setState({ uiVersion })
+}
+
+export const setFx = (fx: FxSettings) => {
+  write(KEYS.fx, JSON.stringify(fx))
+  useSettings.setState({ fx })
+}
+
+export const toggleFx = (key: keyof FxSettings) => {
+  const fx = { ...useSettings.getState().fx, [key]: !useSettings.getState().fx[key] }
+  setFx(fx)
+}
+
+export const setBeamTheme = (beamTheme: BeamPreset) => {
+  write(KEYS.beamTheme, beamTheme)
+  useSettings.setState({ beamTheme })
+}
+
+export const setBot = (bot: BotLook) => {
+  write(KEYS.bot, JSON.stringify(bot))
+  useSettings.setState({ bot })
 }
 
 export const setParallelTools = (value: number) => {

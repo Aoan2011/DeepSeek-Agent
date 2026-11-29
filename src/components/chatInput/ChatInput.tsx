@@ -40,6 +40,11 @@ import { PromptPicker } from './PromptPicker.js'
 import { TaskButton } from './TaskButton.js'
 import { GoalButton } from './GoalButton.js'
 import { useLiquidGlass } from '../glass/useLiquidGlass.js'
+import { ComposerBeam } from '../fx/ComposerBeam.js'
+import { LiquidSurface } from '../fx/LiquidSurface.js'
+import { VoiceGlow, useVoiceLevel } from '../fx/VoiceGlow.js'
+import { VoiceRingStage } from '../fx/VoiceRingStage.js'
+import { useFx } from '../fx/useFx.js'
 import { messageTarget, playSendFlight } from './sendFlight.js'
 import { useTranslate } from '../../i18n/index.js'
 import styles from './ChatInput.module.css'
@@ -67,6 +72,7 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
   const togglesRef = useRef<HTMLDivElement>(null)
   // 输入框本体是液态玻璃，背景由折射贴图实时替换
   const glassRef = useLiquidGlass<HTMLDivElement>()
+  const fx = useFx()
 
   const acceptFiles = (files: File[]) => {
     if (files.length === 0 || useChatStore.getState().importingHistory || !ensureApiKey()) {
@@ -107,6 +113,9 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
       textarea?.setSelectionRange(start + transcript.length, start + transcript.length)
     })
   })
+
+  // 录音光晕与移动端声纹环都复用同一个 analyser，不额外申请麦克风
+  const voiceLevel = useVoiceLevel(voice.getAnalyser)
 
   /** 把一段文本插到光标处：提示词选择器与语音转写共用同一套逻辑 */
   const insertAtCursor = (insert: string) => {
@@ -173,137 +182,174 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
   }
 
   return (
-    <div
-      ref={glassRef}
-      className={clsx(styles.wrapper, sessionId === null ? styles.home : styles.session)}
-      onClick={(event) => {
-        if (event.target === event.currentTarget) {
-          textareaRef.current?.focus({ preventScroll: true })
-        }
-      }}
-    >
-      <ApprovalPanel sessionId={sessionId} />
-      <AskUserPanel sessionId={sessionId} />
-      <DraftAttachments items={attachments} onRetry={retryFile} onRemove={removeFile} />
-      <div className={styles.textareaWrapper}>
-        <textarea
-          ref={textareaRef}
-          className={clsx(styles.textarea, recording && isMobile && styles.textareaHidden)}
-          placeholder={t('chatInputPlaceholderChat')}
-          rows={1}
-          // 移动端不自动聚焦，避免一打开就弹出键盘
-          autoFocus={!isMobile}
-          disabled={importingHistory}
-          value={text}
-          onChange={(event) => setText(event.target.value)}
-          onMouseDown={(event) => {
-            // 首次点击时手动聚焦，避免 Safari 把整个页面滚到输入框位置。
-            if (isMobile && event.button === 0 && document.activeElement !== event.currentTarget) {
-              event.preventDefault()
-              event.currentTarget.focus({ preventScroll: true })
+    <ComposerBeam active={streaming} radius={24}>
+      <VoiceGlow
+        level={voiceLevel}
+        recording={recording && !isMobile}
+        transcribing={voice.status === 'transcribing' && !isMobile}
+      >
+        <div
+          ref={glassRef}
+          className={clsx(styles.wrapper, sessionId === null ? styles.home : styles.session)}
+          data-ring={recording && isMobile && fx.voice ? 'true' : undefined}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) {
+              textareaRef.current?.focus({ preventScroll: true })
             }
           }}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
-              event.preventDefault()
-              send()
-            }
-          }}
-          onPaste={(event) => {
-            const files = Array.from(event.clipboardData.files)
-            if (files.length > 0) {
-              event.preventDefault()
-              acceptFiles(files)
-            }
-          }}
-        />
-        {recording && isMobile ? <Spectrum getAnalyser={voice.getAnalyser} /> : null}
-        <div className={styles.mirror} aria-hidden>
-          {`${text}\n`}
-        </div>
-      </div>
-      <div className={styles.functionRow}>
-        {/* 模型 / 思考强度 / 智能搜索，tooltip 在按钮上方 */}
-        <div ref={togglesRef} className={styles.toggles}>
-          <ModelLevelPicker />
-          <PermissionPicker />
-          <WorkspacePicker />
-          <PromptPicker onInsert={insertAtCursor} />
-          <Tooltip content={t('deactivatedSearchTooltip')}>
-            <button
-              type="button"
-              className={clsx(styles.toggle, search && styles.selected)}
-              aria-label={t('search')}
-              aria-pressed={search}
-              onClick={() => setSearch(!search)}
-            >
-              <IconGlobeLanguageOutline14 />
-              <span className={styles.toggleLabel}>{t('search')}</span>
-            </button>
-          </Tooltip>
-        </div>
-        <div className={styles.right}>
-          <GoalButton />
-          <TaskButton />
-          <ContextRing sessionId={sessionId} streaming={streaming} />
-          <VoiceButton
-            status={voice.status}
-            disabled={!voice.available}
-            seconds={voice.seconds}
-            onClick={() => {
-              if (
-                voice.status !== 'idle' ||
-                (!useChatStore.getState().importingHistory && ensureApiKey())
-              ) {
-                void voice.toggle()
-              }
-            }}
-          />
-          <IconButton
-            size="m"
-            tone="primary"
-            icon={<IconPaperclipOutline16 />}
-            tooltip={t('uploadFile')}
-            disabled={importingHistory}
-            onClick={() => ensureApiKey() && fileInputRef.current?.click()}
-          />
-          <input
-            ref={fileInputRef}
-            type="file"
-            multiple
-            hidden
-            accept={ACCEPT}
-            onChange={(event) => {
-              acceptFiles(Array.from(event.target.files ?? []))
-              event.target.value = ''
-            }}
-          />
-          {streaming && sessionId ? (
-            <button
-              type="button"
-              className={styles.sendButton}
-              aria-label={t('chatInputStopButtonTooltip')}
-              onClick={() => {
-                stopReadAloud()
-                stopReply(sessionId)
+        >
+          <ApprovalPanel sessionId={sessionId} />
+          <AskUserPanel sessionId={sessionId} />
+          <DraftAttachments items={attachments} onRetry={retryFile} onRemove={removeFile} />
+          <div className={styles.textareaWrapper}>
+            <textarea
+              ref={textareaRef}
+              className={clsx(styles.textarea, recording && isMobile && styles.textareaHidden)}
+              placeholder={t('chatInputPlaceholderChat')}
+              rows={1}
+              // 移动端不自动聚焦，避免一打开就弹出键盘
+              autoFocus={!isMobile}
+              disabled={importingHistory}
+              value={text}
+              onChange={(event) => setText(event.target.value)}
+              onMouseDown={(event) => {
+                // 首次点击时手动聚焦，避免 Safari 把整个页面滚到输入框位置。
+                if (
+                  isMobile &&
+                  event.button === 0 &&
+                  document.activeElement !== event.currentTarget
+                ) {
+                  event.preventDefault()
+                  event.currentTarget.focus({ preventScroll: true })
+                }
               }}
-            >
-              <IconStopFill16 />
-            </button>
-          ) : (
-            <button
-              type="button"
-              className={clsx(styles.sendButton, !canSend && styles.disabled)}
-              aria-label={t('send')}
-              aria-disabled={!canSend}
-              onClick={send}
-            >
-              <IconSendOutline16 />
-            </button>
-          )}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+                  event.preventDefault()
+                  send()
+                }
+              }}
+              onPaste={(event) => {
+                const files = Array.from(event.clipboardData.files)
+                if (files.length > 0) {
+                  event.preventDefault()
+                  acceptFiles(files)
+                }
+              }}
+            />
+            {recording && isMobile ? (
+              fx.voice ? (
+                <VoiceRingStage level={voiceLevel} transcribing={false} />
+              ) : (
+                <Spectrum getAnalyser={voice.getAnalyser} />
+              )
+            ) : null}
+            <div className={styles.mirror} aria-hidden>
+              {`${text}\n`}
+            </div>
+          </div>
+          <div className={styles.functionRow}>
+            {/* 模型 / 思考强度 / 智能搜索，tooltip 在按钮上方 */}
+            <div ref={togglesRef} className={styles.toggles}>
+              <ModelLevelPicker />
+              <PermissionPicker />
+              <WorkspacePicker />
+              <PromptPicker onInsert={insertAtCursor} />
+              <Tooltip content={t('deactivatedSearchTooltip')}>
+                <button
+                  type="button"
+                  className={clsx(styles.toggle, search && styles.selected)}
+                  aria-label={t('search')}
+                  aria-pressed={search}
+                  onClick={() => setSearch(!search)}
+                >
+                  <IconGlobeLanguageOutline14 />
+                  <span className={styles.toggleLabel}>{t('search')}</span>
+                </button>
+              </Tooltip>
+            </div>
+            <div className={styles.right}>
+              <GoalButton />
+              <TaskButton />
+              <ContextRing sessionId={sessionId} streaming={streaming} />
+              <VoiceButton
+                status={voice.status}
+                disabled={!voice.available}
+                seconds={voice.seconds}
+                onClick={() => {
+                  if (
+                    voice.status !== 'idle' ||
+                    (!useChatStore.getState().importingHistory && ensureApiKey())
+                  ) {
+                    void voice.toggle()
+                  }
+                }}
+              />
+              <IconButton
+                size="m"
+                tone="primary"
+                icon={<IconPaperclipOutline16 />}
+                tooltip={t('uploadFile')}
+                disabled={importingHistory}
+                onClick={() => ensureApiKey() && fileInputRef.current?.click()}
+              />
+              <input
+                ref={fileInputRef}
+                type="file"
+                multiple
+                hidden
+                accept={ACCEPT}
+                onChange={(event) => {
+                  acceptFiles(Array.from(event.target.files ?? []))
+                  event.target.value = ''
+                }}
+              />
+              {streaming && sessionId ? (
+                <button
+                  type="button"
+                  className={styles.sendButton}
+                  aria-label={t('chatInputStopButtonTooltip')}
+                  onClick={() => {
+                    stopReadAloud()
+                    stopReply(sessionId)
+                  }}
+                >
+                  <IconStopFill16 />
+                </button>
+              ) : fx.gooey ? (
+                // v3：发送键是一滴液面，按下时表面收紧；禁用态由 aria 与颜色共同表达
+                <LiquidSurface
+                  radius={999}
+                  className={clsx(styles.sendLiquid, !canSend && styles.sendLiquidIdle)}
+                  fill={canSend ? 'var(--dsw-alias-button-primary-fill)' : 'var(--v3-inset)'}
+                  shadow={canSend ? '0 8px 18px -8px var(--dsw-alias-button-primary-fill)' : 'none'}
+                >
+                  <button
+                    type="button"
+                    className={clsx(styles.sendButton, styles.sendButtonLiquid)}
+                    aria-label={t('send')}
+                    aria-disabled={!canSend}
+                    onClick={send}
+                  >
+                    <IconSendOutline16 />
+                  </button>
+                </LiquidSurface>
+              ) : (
+                <button
+                  type="button"
+                  className={clsx(styles.sendButton, !canSend && styles.disabled)}
+                  aria-label={t('send')}
+                  aria-disabled={!canSend}
+                  onClick={send}
+                >
+                  <IconSendOutline16 />
+                </button>
+              )}
+            </div>
+          </div>
+          {dragging ? <DragMask /> : null}
         </div>
-      </div>
-      {dragging ? <DragMask /> : null}
-    </div>
+      </VoiceGlow>
+    </ComposerBeam>
   )
 }

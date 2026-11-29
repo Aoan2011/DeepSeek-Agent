@@ -6,6 +6,7 @@ import {
   IconDownloadOutline16,
   IconFollowsystemOutline16,
   IconLightOutline16,
+  IconLinkOutline14,
   IconLoadingOutline16,
   IconSettingsOutline16,
   IconUploadOutline14,
@@ -50,9 +51,14 @@ import {
 import {
   AnimSpeedSetting,
   AnimTogglesSetting,
+  BeamThemeSetting,
+  BotLookSetting,
+  FxTogglesSetting,
   GlassSetting,
   LookSetting,
+  UiVersionSetting,
 } from './AppearanceSettings.js'
+import { SyncSetting } from './SyncSetting.js'
 import { GithubSetting } from './GithubSetting.js'
 import { SettingCell, ToggleCell } from './SettingCell.js'
 import { UsageSetting } from './UsageSetting.js'
@@ -82,6 +88,7 @@ const sections: { value: SettingsSection; label: TranslationKey; icon: ReactNode
     icon: <IconSettingsOutline16 />,
   },
   { value: 'appearance', label: 'settingsGroupAppearance', icon: <IconLightOutline16 /> },
+  { value: 'sync', label: 'settingsGroupSync', icon: <IconLinkOutline14 /> },
   { value: 'agent', label: 'settingsGroupAgent', icon: <IconSpark /> },
   { value: 'workspace', label: 'settingsGroupWorkspace', icon: <IconFolder /> },
   { value: 'data', label: 'settingsGroupData', icon: <IconDataOutline16 /> },
@@ -139,12 +146,18 @@ const SettingsContent = () => {
             </>
           ) : section === 'appearance' ? (
             <>
+              <UiVersionSetting />
+              <BeamThemeSetting />
+              <FxTogglesSetting />
+              <BotLookSetting />
               <LookSetting />
               <GlassSetting />
               <MotionSetting />
               <AnimSpeedSetting />
               <AnimTogglesSetting />
             </>
+          ) : section === 'sync' ? (
+            <SyncSetting />
           ) : section === 'agent' ? (
             <>
               <AgentEnabledSetting />

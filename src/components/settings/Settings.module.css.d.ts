@@ -42,6 +42,26 @@ declare const styles: {
   readonly "importConfirmText": string;
   readonly "deleteConfirm": string;
   readonly "deleteActions": string;
+  readonly "botCell": string;
+  readonly "botPreview": string;
+  readonly "botControls": string;
+  readonly "botColors": string;
+  readonly "botSwatch": string;
+  readonly "botSwatchActive": string;
+  readonly "syncDot": string;
+  readonly "syncDotLive": string;
+  readonly "syncGrid": string;
+  readonly "syncField": string;
+  readonly "syncInput": string;
+  readonly "syncActions": string;
+  readonly "syncMeta": string;
+  readonly "syncPeers": string;
+  readonly "syncPeer": string;
+  readonly "syncCommand": string;
+  readonly "chipGroup": string;
+  readonly "chip": string;
+  readonly "chipActive": string;
+  readonly "syncHint": string;
 };
 export = styles;
 

@@ -8,6 +8,10 @@ import {
 import { selectMessageVersion } from '../../services/chat/store.js'
 import type { Session } from '../../services/chat/types.js'
 import { closeSearchPanel } from '../search/searchPanelState.js'
+import { ThinkingOrbMark } from '../fx/ThinkingOrbMark.js'
+import { useFx } from '../fx/useFx.js'
+import { IconChevronDownOutline14 } from '../base/icons.js'
+import { useTranslate } from '../../i18n/index.js'
 import { AssistantMessage } from './AssistantMessage.js'
 import { QuestionNav } from './QuestionNav.js'
 import { ScrollToBottomContext } from './scrollContext.js'
@@ -61,10 +65,17 @@ export const MessageList = ({
   /** 是否已经滚离顶部：顶部渐变模糊只在有内容滚到标题下面时出现 */
   onTopEdgeChange?: (atTop: boolean) => void
 }) => {
+  const t = useTranslate()
   const isMobile = useIsMobile()
+  const fx = useFx()
   const scrollRef = useRef<HTMLDivElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
+  const footerRef = useRef<HTMLDivElement>(null)
   const stickyRef = useRef(true)
+  /** 「回到底部」按钮只在脱离底部时出现；用 ref 去重，滚动时不做无谓渲染 */
+  const jumpShownRef = useRef(false)
+  const [showJump, setShowJump] = useState(false)
+  const [footerHeight, setFooterHeight] = useState(0)
   const scrollTopRef = useRef(0)
   const restoreScrollRef = useRef<{ messageId: string; top: number } | null>(null)
   const messages = getVisibleMessages(session)
@@ -147,12 +158,44 @@ export const MessageList = ({
     return () => observer.disconnect()
   }, [questionKey, isMobile])
 
+  const syncJump = useCallback((next: boolean) => {
+    if (jumpShownRef.current !== next) {
+      jumpShownRef.current = next
+      setShowJump(next)
+    }
+  }, [])
+
   const scrollToBottom = useCallback(() => {
     const el = scrollRef.current
     if (el && stickyRef.current) {
       el.scrollTop = el.scrollHeight
       scrollTopRef.current = el.scrollTop
     }
+  }, [])
+
+  /** 用户主动回到底部：重新跟随流式内容，并把按钮收起来 */
+  const jumpToBottom = useCallback(() => {
+    const el = scrollRef.current
+    if (!el) {
+      return
+    }
+    stickyRef.current = true
+    syncJump(false)
+    el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' })
+    scrollTopRef.current = el.scrollHeight
+  }, [syncJump])
+
+  // 输入框高度会随附件、审批面板变化：量一次，按钮始终贴在它上面
+  useLayoutEffect(() => {
+    // footerSlot 是 display:contents，本身没有盒子：量它真正的内容（吸底的输入框容器）
+    const footerEl = footerRef.current?.firstElementChild as HTMLElement | null
+    if (!footerEl) {
+      return
+    }
+    const observer = new ResizeObserver(([entry]) => setFooterHeight(entry.contentRect.height))
+    observer.observe(footerEl)
+    setFooterHeight(footerEl.getBoundingClientRect().height)
+    return () => observer.disconnect()
   }, [])
 
   // 内容、键盘和输入框高度变化时，继续遵循当前跟随状态。
@@ -222,11 +265,12 @@ export const MessageList = ({
       }
       scrollTopRef.current = el.scrollTop
       onTopEdgeChange?.(el.scrollTop < EDGE_THRESHOLD)
+      syncJump(!nearBottom)
     }
     el.addEventListener('scroll', onScroll, { passive: true })
     onTopEdgeChange?.(el.scrollTop < EDGE_THRESHOLD)
     return () => el.removeEventListener('scroll', onScroll)
-  }, [isMobile, scrollToBottom, onTopEdgeChange])
+  }, [isMobile, scrollToBottom, onTopEdgeChange, syncJump])
 
   const lastIndex = messages.length - 1
   const uploadRetryId = getUploadRetryId(messages, streaming)
@@ -264,8 +308,25 @@ export const MessageList = ({
               )}
             </div>
           </div>
-          {footer}
+          <div ref={footerRef} className={styles.footerSlot}>
+            {footer}
+          </div>
         </div>
+        {showJump ? (
+          <button
+            type="button"
+            className={styles.jumpButton}
+            style={{ bottom: footerHeight + 14 }}
+            aria-label={t('scrollToBottom')}
+            onClick={jumpToBottom}
+          >
+            {streaming && fx.orbs ? <ThinkingOrbMark state="composing" fallback={null} /> : null}
+            <span>{t('scrollToBottom')}</span>
+            <span className={styles.jumpArrow}>
+              <IconChevronDownOutline14 />
+            </span>
+          </button>
+        ) : null}
         {!isMobile && questionItems.length > 1 ? (
           <QuestionNav items={questionItems} activeId={activeId} onJump={jumpToQuestion} />
         ) : null}

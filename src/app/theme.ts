@@ -60,8 +60,7 @@ const syncTheme = () => {
   }
 }
 
-/**
- * 视觉风格写到 data-look 上，全部样式由 look.css 里的变量切换。
+/** 视觉风格写到 data-look 上，全部样式由 look.css 里的变量切换。
  * calm 是默认值，aurora 保留原来的极光 + 彩色渐变。
  */
 let appliedLook: string | null = null
@@ -77,10 +76,27 @@ const syncLook = () => {
   syncPageBackground()
 }
 
+/**
+ * 界面版本写到 data-ui 上：v2 走原样式，v3 由 v3.css 接管版式。
+ * 只切标记，不动组件树——切回 v2 时 v3 的特效组件会因为开关关闭而自行卸载。
+ */
+let appliedUi: string | null = null
+
+const syncUi = () => {
+  const ui = useSettings.getState().uiVersion
+  if (ui === appliedUi) {
+    return
+  }
+  appliedUi = ui
+  document.body.dataset.ui = ui
+  syncPageBackground()
+}
+
 /** 首屏渲染前同步应用一次，之后随主题设置与系统深浅色变化更新 */
 export const setupTheme = () => {
   syncTheme()
   syncLook()
+  syncUi()
   if (document.readyState !== 'complete') {
     window.addEventListener('load', syncPageBackground, { once: true })
   }
@@ -88,5 +104,6 @@ export const setupTheme = () => {
   useSettings.subscribe(() => {
     syncTheme()
     syncLook()
+    syncUi()
   })
 }

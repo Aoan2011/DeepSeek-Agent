@@ -95,3 +95,34 @@
     box-shadow: 0 0 0 2px var(--dsw-alias-state-error-primary);
   }
 }
+
+/* ---------- v3：液面里的按钮 ---------- */
+
+/*
+ * 液面在子元素身后，子元素必须完全透明，否则会把液面盖掉。
+ * 写在 .primary 之后、且带上 :hover，才能压过 .primary:hover 的实底色。
+ */
+.liquid,
+.liquid:hover:not(:disabled) {
+  background-color: transparent;
+  border-color: transparent;
+}
+
+.liquid {
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.18);
+}
+
+.liquidHost {
+  display: inline-flex;
+}
+
+.liquidHostBlock,
+.liquidBlockWrap {
+  display: flex;
+  width: 100%;
+}
+
+.liquidHostBlock > .button {
+  width: 100%;
+}
+

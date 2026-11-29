@@ -1,0 +1,212 @@
+/**
+ * v3 视觉层。
+ *
+ * v2 是「中性克制」：单色底、发丝线、几乎没有投影，读起来像工具。
+ * v3 换成另一套语言：
+ * - 底色压得更深，只留一层偏冷的顶光和一层偏暖的底部反射，画面有前后景；
+ * - 面板、气泡、输入框统一 18-26px 大圆角 + 1px 内高光，像一块块有厚度的玻璃；
+ * - 强调色从单一蓝换成「靛蓝 → 青」的连续色带，只出现在可交互与生成中的状态上；
+ * - 层次靠内阴影和边缘高光，而不是投影堆叠，滚动时不会糊成一片。
+ *
+ * 所有规则都挂在 body[data-ui='v3'] 下：设置里切回 v2 就是原样，不需要卸载任何组件。
+ */
+
+/* ---------- 亮色 ---------- */
+
+body[data-ui='v3'] {
+  --v3-hairline: rgba(16, 24, 40, 0.08);
+  --v3-hairline-strong: rgba(16, 24, 40, 0.14);
+  --v3-ink: #0f1218;
+  --v3-ink-2: #4c5462;
+  --v3-ink-3: #6e7686;
+  --v3-ink-4: #98a0ae;
+
+  --v3-canvas: #f6f7fb;
+  --v3-surface: #ffffff;
+  --v3-raised: rgba(255, 255, 255, 0.86);
+  --v3-inset: rgba(15, 23, 42, 0.035);
+
+  --v3-accent: #5b6cff;
+  --v3-accent-2: #17b7a6;
+  --v3-accent-soft: rgba(91, 108, 255, 0.1);
+  --v3-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0));
+
+  /* 覆盖基础主题变量：v3 的层次全部从这里长出来 */
+  --dsw-alias-bg-base: var(--v3-canvas);
+  --dsw-alias-bg-layer-2: var(--v3-surface);
+  --dsw-alias-bg-layer-3: var(--v3-surface);
+  --dsw-alias-bg-skeleton: var(--v3-inset);
+
+  --dsw-alias-border-l1: var(--v3-hairline);
+  --dsw-alias-border-l2: var(--v3-hairline);
+  --dsw-alias-border-l2-darkmode-thin: var(--v3-hairline);
+  --dsw-alias-border-l3: var(--v3-hairline-strong);
+
+  --dsw-alias-label-primary: var(--v3-ink);
+  --dsw-alias-label-secondary: var(--v3-ink-2);
+  --dsw-alias-label-tertiary: var(--v3-ink-3);
+  --dsw-alias-label-caption: var(--v3-ink-4);
+  --dsw-alias-label-dimmed: rgba(16, 24, 40, 0.16);
+
+  --dsw-alias-brand-primary: var(--v3-accent);
+  --dsw-alias-brand-text: #4655e8;
+  --dsw-alias-button-primary-fill: #4a59ee;
+  --dsw-alias-button-primary-hover: #3f4dd8;
+
+  --dsw-alias-interactive-bg-hover: rgba(16, 24, 40, 0.05);
+  --dsw-alias-interactive-bg-active: rgba(16, 24, 40, 0.09);
+  --dsw-alias-interactive-bg-hover-accent: rgba(91, 108, 255, 0.12);
+
+  --dsw-specific-bubble: rgba(91, 108, 255, 0.07);
+  --dsw-specific-input-major: var(--v3-surface);
+  --dsw-specific-menu: var(--v3-surface);
+  --dsw-specific-selector: rgba(16, 24, 40, 0.05);
+  --dsw-specific-sidebar-fill: rgba(255, 255, 255, 0.6);
+  --dsw-specific-sidebar-nav-item-active-accent: rgba(91, 108, 255, 0.1);
+  --dsw-specific-sidebar-nav-item-hover: rgba(16, 24, 40, 0.04);
+
+  --dsw-alias-markdown-code-block: #f3f4f9;
+  --dsw-alias-markdown-code-block-banner: #eceef6;
+  --dsw-alias-markdown-inline-code: rgba(16, 24, 40, 0.05);
+  --dsw-alias-markdown-citation: rgba(91, 108, 255, 0.08);
+  --dsw-alias-markdown-tag: rgba(16, 24, 40, 0.05);
+
+  --dsw-shadow-lv3:
+    0 1px 1px rgba(16, 24, 40, 0.04), 0 10px 30px -14px rgba(16, 24, 40, 0.22);
+
+  --message-list-max-width: 780px;
+  --message-list-padding-horizontal: 40px;
+}
+
+/* ---------- 暗色 ---------- */
+
+body[data-ui='v3'][data-ds-dark-theme] {
+  --v3-hairline: rgba(255, 255, 255, 0.075);
+  --v3-hairline-strong: rgba(255, 255, 255, 0.13);
+  --v3-ink: #eef1f7;
+  --v3-ink-2: #aab2c2;
+  --v3-ink-3: #868ea0;
+  --v3-ink-4: #6a7284;
+
+  --v3-canvas: #0a0b0e;
+  --v3-surface: #121419;
+  --v3-raised: rgba(22, 25, 32, 0.72);
+  --v3-inset: rgba(255, 255, 255, 0.045);
+
+  --v3-accent: #7b8cff;
+  --v3-accent-2: #3fddc7;
+  --v3-accent-soft: rgba(123, 140, 255, 0.14);
+  --v3-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0));
+
+  --dsw-alias-bg-base: var(--v3-canvas);
+  --dsw-alias-bg-layer-2: var(--v3-surface);
+  --dsw-alias-bg-layer-3: #171a21;
+  --dsw-alias-bg-skeleton: var(--v3-inset);
+
+  --dsw-alias-border-l1: var(--v3-hairline);
+  --dsw-alias-border-l2: var(--v3-hairline);
+  --dsw-alias-border-l2-darkmode-thin: var(--v3-hairline);
+  --dsw-alias-border-l3: var(--v3-hairline-strong);
+
+  --dsw-alias-label-primary: var(--v3-ink);
+  --dsw-alias-label-secondary: var(--v3-ink-2);
+  --dsw-alias-label-tertiary: var(--v3-ink-3);
+  --dsw-alias-label-caption: var(--v3-ink-4);
+  --dsw-alias-label-dimmed: rgba(255, 255, 255, 0.16);
+
+  --dsw-alias-brand-primary: var(--v3-accent);
+  --dsw-alias-brand-text: #9aa7ff;
+  --dsw-alias-button-primary-fill: #5566f2;
+  --dsw-alias-button-primary-hover: #6675ff;
+
+  --dsw-alias-interactive-bg-hover: rgba(255, 255, 255, 0.055);
+  --dsw-alias-interactive-bg-active: rgba(255, 255, 255, 0.095);
+  --dsw-alias-interactive-bg-hover-accent: rgba(123, 140, 255, 0.18);
+
+  --dsw-specific-bubble: rgba(123, 140, 255, 0.09);
+  --dsw-specific-input-major: #14161c;
+  --dsw-specific-menu: #14161c;
+  --dsw-specific-selector: rgba(255, 255, 255, 0.06);
+  --dsw-specific-sidebar-fill: rgba(12, 13, 16, 0.62);
+  --dsw-specific-sidebar-nav-item-active-accent: rgba(123, 140, 255, 0.14);
+  --dsw-specific-sidebar-nav-item-hover: rgba(255, 255, 255, 0.045);
+
+  --dsw-alias-markdown-code-block: #101217;
+  --dsw-alias-markdown-code-block-banner: #171a21;
+  --dsw-alias-markdown-inline-code: rgba(255, 255, 255, 0.06);
+  --dsw-alias-markdown-citation: rgba(123, 140, 255, 0.12);
+  --dsw-alias-markdown-tag: rgba(255, 255, 255, 0.055);
+
+  --dsw-shadow-lv3:
+    0 1px 1px rgba(0, 0, 0, 0.5), 0 18px 40px -20px rgba(0, 0, 0, 0.72);
+}
+
+/* ---------- 画布：一层顶光 + 一层底部反射 ---------- */
+
+body[data-ui='v3'] #root {
+  background:
+    radial-gradient(90% 52% at 50% -14%, rgba(91, 108, 255, 0.1), transparent 66%),
+    radial-gradient(70% 40% at 82% 108%, rgba(23, 183, 166, 0.07), transparent 70%),
+    var(--v3-canvas);
+}
+
+body[data-ui='v3'][data-ds-dark-theme] #root {
+  background:
+    radial-gradient(88% 48% at 50% -16%, rgba(123, 140, 255, 0.16), transparent 64%),
+    radial-gradient(64% 38% at 84% 110%, rgba(63, 221, 199, 0.09), transparent 72%),
+    var(--v3-canvas);
+}
+
+/* 滚动条：v3 更细，只有悬停时明显 */
+body[data-ui='v3'] * {
+  scrollbar-width: thin;
+  scrollbar-color: var(--v3-hairline-strong) transparent;
+}
+
+body[data-ui='v3'] ::selection {
+  background: var(--v3-accent-soft);
+  color: var(--v3-ink);
+}
+
+/* ---------- 通用零件：v3 的面板与按钮共用一层内高光 ---------- */
+
+body[data-ui='v3'] .v3-chrome {
+  position: relative;
+  border: 1px solid var(--v3-hairline);
+  border-radius: 18px;
+  background: var(--v3-raised);
+  box-shadow:
+    inset 0 1px 0 var(--v3-sheen),
+    0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+/* 生成中：一圈极淡的呼吸光，和 border-beam 的 pulse 同一节奏 */
+@keyframes v3-breathe {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+@media (max-width: 1023px) {
+  body[data-ui='v3'] {
+    --message-list-max-width: 700px;
+    --message-list-padding-horizontal: 26px;
+  }
+}
+
+@media (max-width: 480px) {
+  body[data-ui='v3'] {
+    --message-list-padding-horizontal: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-ui='v3'] * {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

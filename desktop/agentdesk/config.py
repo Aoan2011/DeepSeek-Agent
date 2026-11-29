@@ -78,6 +78,8 @@ class Settings:
     web_port: int = 8890
     allowed_origins: list[str] = field(default_factory=list)
     mcp_config: Path | None = None
+    # 局域网模式：监听 0.0.0.0，并放行私网来源的网页（仍要令牌）
+    lan: bool = False
     allow_shell: bool = True
     max_output: int = 200_000
     # 可在运行中切换的工作区；第一个是默认，切换只改沙箱根目录
@@ -126,7 +128,7 @@ class Settings:
                 {"name": path.name or str(path), "path": str(path), "current": path == current}
                 for path in self.configured_workspaces()
             ],
-            "capabilities": ["files", "shell", "python", "mcp"],
+            "capabilities": ["files", "shell", "python", "mcp", "sync"],
         }
 
 

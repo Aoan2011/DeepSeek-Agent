@@ -66,3 +66,80 @@
     animation: none;
   }
 }
+
+/* ---------- v3：回到底部 ---------- */
+
+/* 只做占位，不参与布局：输入框容器仍然直接吸在滚动区底部 */
+.footerSlot {
+  display: contents;
+}
+
+.jumpButton {
+  position: absolute;
+  left: 50%;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 6px 0 12px;
+  border: 1px solid var(--v3-hairline, var(--dsw-alias-border-l2));
+  border-radius: 999px;
+  background: var(--v3-raised, var(--dsw-alias-bg-layer-2));
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 var(--v3-sheen, rgba(255, 255, 255, 0.06)),
+    0 10px 24px -14px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(14px) saturate(1.1);
+  transform: translateX(-50%);
+  animation: jumpIn 0.22s var(--ds-ease-in-out) both;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease;
+
+  &:hover {
+    color: var(--dsw-alias-label-primary);
+    border-color: var(--dsw-alias-border-l3);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--dsw-alias-brand-primary);
+    outline-offset: 2px;
+  }
+}
+
+.jumpArrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--dsw-alias-interactive-bg-hover);
+  transition: transform 0.2s var(--ds-ease-in-out);
+}
+
+.jumpButton:hover .jumpArrow {
+  transform: translateY(1px);
+}
+
+@keyframes jumpIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 6px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jumpButton {
+    animation: none;
+  }
+}
