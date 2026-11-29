@@ -62,7 +62,8 @@ export const UsageCard = () => {
     change.label === '进入高峰' ? t('usageEnterPeak', { time: formatDuration(change.at - now.getTime()) }) : t('usageBackOff', { time: formatDuration(change.at - now.getTime()) })
 
   return (
-    <div className={styles.wrap}>
+    <>
+      <div className={styles.wrap}>
       <div className={styles.card}>
         <div className={styles.head}>
           <span className={styles.title}>{t('usageBudget')}</span>
@@ -107,13 +108,16 @@ export const UsageCard = () => {
         {t('usagePricing')}
       </a>
 
-      <button type="button" className={styles.login} onClick={() => openSettings('data')}>
+      </div>
+
+      {/* 头像 / 登录独立成一张卡：和上面的额度卡分开悬浮，互不影响 */}
+      <button type="button" className={styles.loginCard} onClick={() => openSettings('data')}>
         <span className={styles.loginIcon}>
           <IconUser />
         </span>
         <span className={styles.loginText}>{apiKey ? t('usageLoggedIn') : t('usageLogin')}</span>
         <span className={styles.loginDot} data-ready={apiKey ? true : undefined} />
       </button>
-    </div>
+    </>
   )
 }

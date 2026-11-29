@@ -24,8 +24,8 @@ export const QuestionNav = ({
 }) => {
   const t = useTranslate()
   const [expanded, setExpanded] = useState(false)
-  // 常驻液态玻璃：参数与输入框完全一致（同一组默认值），收起与展开都是同一块玻璃
-  const glassRef = useGlassAttach()
+  // 只在展开时挂玻璃：收起状态只留一列刻度，不该在正文上压一块白色浮层
+  const glassRef = useGlassAttach({ enabled: expanded })
 
   return (
     <div
@@ -35,6 +35,7 @@ export const QuestionNav = ({
       aria-label={t('questionNavLabel')}
       onMouseEnter={() => setExpanded(true)}
       onMouseLeave={() => setExpanded(false)}
+      onWheel={() => setExpanded(false)}
       onFocus={() => setExpanded(true)}
       onBlur={(event) => {
         // 焦点还在列表内（比如 Tab 到下一项）时不收起

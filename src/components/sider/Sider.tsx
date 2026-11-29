@@ -184,6 +184,9 @@ export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
             <span className={styles.settingsLabel}>{t('settings')}</span>
           </button>
         </LiquidButtonShell>
+      </div>
+      {/* 额度与头像单独成组：和侧栏导航分离，各自有悬浮态 */}
+      <div className={styles.usageDock}>
         <UsageCard />
       </div>
       <ScanImport open={scanning} onClose={() => setScanning(false)} />

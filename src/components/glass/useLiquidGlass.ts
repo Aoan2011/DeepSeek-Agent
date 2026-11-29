@@ -77,8 +77,10 @@ export const useLiquidGlass = <T extends HTMLElement>(options?: GlassOptions) =>
  * 回调 ref 版本：给条件渲染的浮层用（菜单、Toast 在关闭时根本不存在，
  * 对象 ref 的 effect 不会重跑）。元素挂上/卸载时自动装配与清理。
  */
-export const useGlassAttach = (options?: GlassOptions) => {
+export const useGlassAttach = (options?: GlassOptions & { enabled?: boolean }) => {
   const mode = useSettings((state) => state.glass)
+  // 收起状态不需要玻璃：detach 掉，省一次贴图生成
+  const enabled = options?.enabled !== false
   const current = useRef<Attachment | null>(null)
   const optionsRef = useRef(options)
 
@@ -91,11 +93,11 @@ export const useGlassAttach = (options?: GlassOptions) => {
   useEffect(() => {
     const el = current.current?.el
     detach()
-    if (!el) {
+    if (!el || !enabled) {
       return
     }
     current.current = { el, handle: attach(el, mode, optionsRef.current) }
-  }, [mode, detach])
+  }, [mode, enabled, detach])
 
   useEffect(() => detach, [detach])
 
@@ -105,11 +107,11 @@ export const useGlassAttach = (options?: GlassOptions) => {
         return
       }
       detach()
-      if (!el) {
+      if (!el || !enabled) {
         return
       }
       current.current = { el, handle: attach(el, mode, optionsRef.current) }
     },
-    [mode, detach]
+    [mode, enabled, detach]
   )
 }

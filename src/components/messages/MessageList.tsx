@@ -129,8 +129,9 @@ export const MessageList = ({
     el.scrollTo({ top: Math.max(0, top), behavior: 'smooth' })
   }, [])
 
-  // 用 IntersectionObserver 判断「当前读到哪一问」：之前每帧都要 querySelector + 读 rect，
-  // 长对话滚动时这些同步布局查询就是掉帧的元凶。现在只在进入/离开判定带时回调一次。
+  // 用滚动位置判断「当前读到哪一问」：以顶部偏移线为界，最后一个越过它的提问就是当前项。
+  // IntersectionObserver 的判定带只有顶部一条窄带，滚到底时最后一问早已离开判定带，
+  // 会一直停在上一条；这里补上「触底即最后一问」，并只在滚动帧里量一次 rect。
   useEffect(() => {
     const el = scrollRef.current
     const ids = questionKey === '' ? [] : questionKey.split('|')
@@ -138,38 +139,45 @@ export const MessageList = ({
       setActiveId(null)
       return
     }
-    const nodes = ids
-      .map((id) => el.querySelector<HTMLElement>(`[data-message-id="${CSS.escape(id)}"]`))
-      .filter((node): node is HTMLElement => node !== null)
-    if (nodes.length === 0) {
-      return
-    }
-    const visible = new Set<string>()
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          const id = entry.target.getAttribute('data-message-id')
-          if (!id) {
-            continue
-          }
-          if (entry.isIntersecting) {
-            visible.add(id)
-          } else {
-            visible.delete(id)
-          }
+    let frame = 0
+    const compute = () => {
+      frame = 0
+      const top = el.getBoundingClientRect().top + ACTIVE_OFFSET
+      let current = ids[0]
+      for (const id of ids) {
+        const node = el.querySelector<HTMLElement>(`[data-message-id="${CSS.escape(id)}"]`)
+        if (!node) {
+          continue
         }
-        // 判定带里最靠下的一条就是当前提问；没有命中时保留上一条，首次回落到第一条
-        const current = ids.filter((id) => visible.has(id)).at(-1)
-        setActiveId((previous) => current ?? previous ?? ids[0] ?? null)
-      },
-      // 顶部留出标题栏高度，底部只留一条很窄的带，等价于「跨过这条线」
-      { root: el, rootMargin: `-${ACTIVE_OFFSET}px 0px -86% 0px`, threshold: 0 }
-    )
-    for (const node of nodes) {
-      observer.observe(node)
+        if (node.getBoundingClientRect().top <= top) {
+          current = id
+        } else {
+          break
+        }
+      }
+      // 已经到底：即使最后一问在偏移线之上，也应该高亮它
+      if (el.scrollTop + el.clientHeight >= el.scrollHeight - 12) {
+        current = ids[ids.length - 1]
+      }
+      setActiveId((previous) => (previous === current ? previous : current))
     }
-    return () => observer.disconnect()
-  }, [questionKey, isMobile])
+    const onScroll = () => {
+      if (frame === 0) {
+        frame = requestAnimationFrame(compute)
+      }
+    }
+    compute()
+    el.addEventListener('scroll', onScroll, { passive: true })
+    const observer = new ResizeObserver(onScroll)
+    observer.observe(el)
+    return () => {
+      if (frame !== 0) {
+        cancelAnimationFrame(frame)
+      }
+      el.removeEventListener('scroll', onScroll)
+      observer.disconnect()
+    }
+  }, [questionKey])
 
   const syncJump = useCallback((next: boolean) => {
     if (jumpShownRef.current !== next) {

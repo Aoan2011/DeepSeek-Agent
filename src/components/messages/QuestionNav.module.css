@@ -13,13 +13,14 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  max-height: min(48vh, 360px);
+  max-height: min(40vh, 300px);
   padding: 8px 6px;
   overflow-y: auto;
   border: 1px solid transparent;
   border-radius: 14px;
   background: transparent;
   scrollbar-width: none;
+  overscroll-behavior: contain;
   transition:
     background 0.18s var(--ds-ease-in-out),
     border-color 0.18s var(--ds-ease-in-out),
@@ -80,7 +81,7 @@
 /* 文本只在展开时出现，收起状态完全不占宽度 */
 .text {
   display: none;
-  max-width: 208px;
+  max-width: 184px;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;

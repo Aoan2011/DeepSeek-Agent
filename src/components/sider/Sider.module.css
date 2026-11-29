@@ -429,3 +429,15 @@ body[data-ui='v3'] .bottom > div {
 body[data-ui='v3'] .bottom > div {
   flex: none;
 }
+
+/* 额度与头像是一组独立卡片，不跟导航行共用悬浮态 */
+.usageDock {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  margin: 0 -2px;
+}
+
+body[data-ui='v3'] .usageDock {
+  padding-top: 2px;
+}
