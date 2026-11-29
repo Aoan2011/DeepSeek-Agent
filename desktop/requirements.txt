@@ -1,2 +1,8 @@
 rich>=13.7
 websockets>=13.0
+# 文档生成（技能：Word / Excel / PPT / PDF）。缺任何一个只会让对应动作给出安装提示。
+python-docx>=1.1
+openpyxl>=3.1
+python-pptx>=0.6.23
+reportlab>=4.0
+pypdf>=4.0

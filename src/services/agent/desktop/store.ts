@@ -396,3 +396,36 @@ export const initDesktop = () => {
 }
 
 export const isDesktopReady = () => useDesktop.getState().status === 'connected'
+
+/**
+ * 在桌面端打开一个带远程调试端口的浏览器。
+ *
+ * 走的是普通工具调用（desk_browser），所以权限、审批与其它桌面工具一致；
+ * 返回桌面端生成的文字说明（端口、页面列表或错误）。
+ */
+export const openDesktopDebugBrowser = async (
+  url?: string
+): Promise<{ ok: boolean; message: string }> => {
+  if (!client) {
+    return { ok: false, message: '桌面端未连接' }
+  }
+  try {
+    const result = await client.callTool('desk_browser', {
+      action: 'open',
+      url: url || window.location.href,
+      headless: false,
+    })
+    const message = result.content
+      .filter((item) => item.type === 'text')
+      .map((item) => (item.type === 'text' ? item.text : ''))
+      .join('\n')
+      .trim()
+    return { ok: !result.isError, message: message || '已请求桌面端打开浏览器' }
+  } catch (error) {
+    return {
+      ok: false,
+      message: error instanceof Error ? error.message : String(error),
+    }
+  }
+}
+

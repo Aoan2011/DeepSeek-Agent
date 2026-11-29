@@ -472,3 +472,20 @@ body[data-look='calm'][data-ds-dark-theme] .quickCard:hover {
   opacity: 0.9;
   pointer-events: none;
 }
+
+/* 能力胶囊的液面外壳：只占内容宽度，别把整行撑开 */
+.capShell {
+  display: inline-flex;
+}
+
+/* 液面负责底色，胶囊自己透明 */
+body[data-ui='v3'] .capShell .cap {
+  /* 液面在悬停时才铺开，底下的胶囊保留描边，静止时仍然读得出是按钮 */
+  background: transparent;
+  border-color: var(--dsw-alias-border-l3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+body[data-ui='v3'] .capShell .cap:hover {
+  background: transparent;
+}

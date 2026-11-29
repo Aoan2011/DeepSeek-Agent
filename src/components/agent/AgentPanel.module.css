@@ -639,3 +639,161 @@ body[data-ds-dark-theme] .status[data-status='connecting'] {
     opacity: 0.3;
   }
 }
+
+/* ---------- 技能 ---------- */
+
+.skills {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.skillHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.skillHint {
+  flex: 1;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12.5px;
+  line-height: 18px;
+}
+
+.skillFormats {
+  color: var(--dsw-alias-label-caption);
+  font-size: 11.5px;
+}
+
+.skillNotice {
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: var(--dsw-static-green-100);
+  color: var(--dsw-static-green-600);
+  font-size: 12px;
+}
+
+body[data-ds-dark-theme] .skillNotice {
+  background: var(--dsw-static-green-900);
+  color: var(--dsw-static-green-300);
+}
+
+.skillList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.skill {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--dsw-alias-border-l1);
+  border-radius: 12px;
+  background: var(--dsw-alias-bg-layer-2);
+  transition:
+    border-color 0.2s,
+    opacity 0.2s;
+}
+
+.skill[data-enabled='false'] {
+  opacity: 0.62;
+}
+
+.skill:hover {
+  border-color: rgba(57, 100, 254, 0.26);
+}
+
+.skillIcon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  color: var(--dsw-alias-brand-primary);
+  background: var(--dsw-static-blue-50);
+}
+
+body[data-ds-dark-theme] .skillIcon {
+  background: var(--dsw-static-blue-900);
+}
+
+.skillInfo {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.skillName {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.skillTag,
+.skillTool {
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 400;
+  line-height: 16px;
+}
+
+.skillTag {
+  background: var(--dsw-alias-interactive-bg-hover);
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.skillTool {
+  background: rgba(57, 100, 254, 0.1);
+  color: var(--dsw-alias-brand-primary);
+  font-family: var(--ds-font-family-code);
+}
+
+.skillDesc {
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+  line-height: 17px;
+}
+
+.skillActions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+/* ---------- 调试浏览器 ---------- */
+
+.debugRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.debugHint {
+  color: var(--dsw-alias-label-caption);
+  font-size: 11.5px;
+}
+
+.debugNotice {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--dsw-alias-border-l1);
+  border-radius: 9px;
+  background: var(--dsw-alias-bg-skeleton);
+  color: var(--dsw-alias-label-secondary);
+  font-size: 11.5px;
+  line-height: 17px;
+  white-space: pre-wrap;
+}

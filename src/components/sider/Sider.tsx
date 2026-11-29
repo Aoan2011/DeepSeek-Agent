@@ -28,9 +28,8 @@ import { UsageCard } from './UsageCard.js'
 import { ScanImport } from '../share/ScanImport.js'
 import { LiquidButtonShell } from '../fx/LiquidButtonShell.js'
 import { useLiquidGlass } from '../glass/useLiquidGlass.js'
-import { LiquidSurface } from '../fx/LiquidSurface.js'
+import { MetalSurface } from '../fx/MetalSurface.js'
 import { MetalWord } from '../fx/MetalWord.js'
-import { useFx } from '../fx/useFx.js'
 import styles from './Sider.module.css'
 
 /** 展开的侧边栏：名称与收起按钮、开启新对话、按时间分组的会话列表、底部设置；移动端放在抽屉里，收起按钮关闭抽屉 */
@@ -38,7 +37,6 @@ export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
   const t = useTranslate()
   const sessions = useChatStore((state) => state.sessions)
   const activeId = useChatStore((state) => state.activeId)
-  const fx = useFx()
   const [now, setNow] = useState(Date.now)
   const groups = useMemo(() => groupSessions(sessions, now, t), [sessions, now, t])
   const [deleting, setDeleting] = useState<SessionSummary | null>(null)
@@ -95,15 +93,17 @@ export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
           onClick={() => (mobile ? closeMobileSider() : setSiderCollapsed(true))}
         />
       </div>
-      <LiquidSurface
+      {/* 新对话是侧栏里唯一的主动作：V2 的玻璃底 + 一圈液态金属，指针靠近时环被吸过去 */}
+      <MetalSurface
+        strength={0.78}
         radius={20}
+        gravity
+        flat
         className={styles.newChatLiquid}
-        fill="var(--dsw-alias-button-elevated-fill)"
-        shadow="inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 2px 4px rgba(0, 0, 0, 0.08)"
       >
         <button
           type="button"
-          className={clsx(styles.newChat, fx.gooey && styles.newChatOnLiquid)}
+          className={styles.newChat}
           onClick={() => {
             newChat()
             closeMobileSider()
@@ -114,7 +114,7 @@ export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
           </span>
           {t('newChat')}
         </button>
-      </LiquidSurface>
+      </MetalSurface>
       <div className={styles.listWrap}>
         <div className={styles.list}>
           {groups.map((group) => (

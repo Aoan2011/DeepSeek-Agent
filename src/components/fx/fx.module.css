@@ -27,9 +27,10 @@
 }
 
 .metal {
-  display: inline-flex;
-  align-items: center;
+  /* 别在这里改 display：metal-fx 用这一层的行盒做 canvas 对齐，
+     inline-flex 会把基线抬起来，字形和 canvas 错位就成了重影 */
   letter-spacing: -0.01em;
+  white-space: nowrap;
 }
 
 .metalFallback {
@@ -59,4 +60,47 @@
   line-height: 16px;
   color: var(--dsw-alias-label-tertiary);
   letter-spacing: 0.02em;
+}
+
+/* 发送键：40px 的金属环 + 居中 34px 的按钮 */
+.sendWrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  margin-left: 6px;
+}
+
+/* MetalFx 自己会写 position:relative，所以绝对定位要放在外面这层 */
+.sendRingBox {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.sendRing {
+  display: block;
+}
+
+/* 只做环的宿主：中心透明，金属才只留在边缘 */
+.sendRingHost {
+  display: block;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+
+.sendWrap > button {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+}
+
+/* 发送键的金属外壳：把按钮的 margin 提到外壳上，环才会和圆重合 */
+.sendMetal {
+  display: inline-flex;
+  margin-left: 6px;
 }

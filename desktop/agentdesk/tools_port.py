@@ -402,17 +402,51 @@ def definitions() -> list[dict[str, Any]]:
             },
         },
         {
-            "name": "desk_office",
-            "description": "读写 Office：docx_read/xlsx_read/pptx_read 抽文本，docx_write/xlsx_write 生成文件。需要 python-docx / openpyxl / python-pptx。",
+            "name": "desk_browser",
+            "description": "调试浏览器：open 启动一个带远程调试端口的浏览器并打开网址，status 列出页面，screenshot 截图（需要 websockets），close 关闭。用于检查本地页面、抓渲染结果。",
             "inputSchema": {
                 "type": "object",
                 "properties": {
                     "action": {
                         "type": "string",
-                        "enum": ["docx_read", "docx_write", "xlsx_read", "xlsx_write", "pptx_read"],
+                        "enum": ["open", "status", "screenshot", "close"],
+                    },
+                    "url": {"type": "string", "description": "open 时打开的地址"},
+                    "port": {"type": "integer", "description": "远程调试端口，默认 9333"},
+                    "headless": {"type": "boolean", "description": "无头模式，默认 false"},
+                    "width": {"type": "integer", "description": "窗口宽，默认 1280"},
+                    "height": {"type": "integer", "description": "窗口高，默认 860"},
+                    "path": {"type": "string", "description": "screenshot 的保存路径"},
+                },
+                "required": ["action"],
+            },
+        },
+        {
+            "name": "desk_office",
+            "description": "读写 Office：docx_read/xlsx_read/pptx_read 抽文本；docx_write/xlsx_write/pptx_write/pdf_write 生成文件。需要 python-docx / openpyxl / python-pptx / reportlab。",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "action": {
+                        "type": "string",
+                        "enum": [
+                            "docx_read",
+                            "docx_write",
+                            "xlsx_read",
+                            "xlsx_write",
+                            "pptx_read",
+                            "pptx_write",
+                            "pdf_write",
+                        ],
                     },
                     "path": {"type": "string"},
-                    "text": {"type": "string", "description": "写入 docx 的正文"},
+                    "text": {"type": "string", "description": "docx / pdf 的正文；换行即分段"},
+                    "title": {"type": "string", "description": "pptx / pdf 的标题"},
+                    "slides": {
+                        "type": "array",
+                        "description": "pptx_write 的页：{title, subtitle?, bullets?: string[]}",
+                        "items": {"type": "object"},
+                    },
                     "rows": {
                         "type": "array",
                         "items": {"type": "array", "items": {"type": "string"}},
@@ -1389,6 +1423,151 @@ def _qr(args: dict[str, Any], sandbox: Sandbox) -> dict[str, Any]:
     return _text(f"已生成二维码 → {sandbox.relative(output)}\n内容长度 {len(payload)} 字符")
 
 
+_BROWSER: dict[str, Any] = {"process": None, "port": 9333, "profile": None}
+
+
+def _browser_binary() -> str:
+    """找一个可用的 Chromium 内核浏览器：环境变量优先，其次 Edge / Chrome 的默认安装位置。"""
+    candidates = [
+        os.environ.get("AGENTDESK_BROWSER", ""),
+        "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+        "C:/Program Files/Microsoft/Edge/Application/msedge.exe",
+        "C:/Program Files/Google/Chrome/Application/chrome.exe",
+        "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe",
+        "/usr/bin/google-chrome",
+        "/usr/bin/chromium",
+        "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+        "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
+    ]
+    for item in candidates:
+        if item and Path(item).exists():
+            return item
+    found = shutil.which("chrome") or shutil.which("chromium") or shutil.which("msedge")
+    if found:
+        return found
+    raise ExtraToolError("找不到 Chrome/Edge，可用 AGENTDESK_BROWSER 指定可执行文件")
+
+
+def _browser_targets(port: int) -> list[dict[str, Any]]:
+    try:
+        # 本机调试端口不该走系统代理：国内机器常配 HTTP_PROXY，走代理会连不上
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        with opener.open(f"http://127.0.0.1:{port}/json/list", timeout=3) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+    except Exception:  # noqa: BLE001 - 没起来就是空列表
+        return []
+    return [item for item in payload if item.get("type") == "page"]
+
+
+def _browser(args: dict[str, Any], sandbox: Sandbox) -> dict[str, Any]:
+    import subprocess
+    import tempfile
+
+    action = _arg(args, "action", "status")
+    port = _int(args, "port", 9333, 1024, 65535)
+
+    if action == "open":
+        existing = _BROWSER.get("process")
+        if existing is not None and existing.poll() is None:
+            targets = _browser_targets(int(_BROWSER["port"]))
+            return _text(
+                f"调试浏览器已在运行（端口 {_BROWSER['port']}）。\n"
+                + "\n".join(f"- {item.get('title')} {item.get('url')}" for item in targets)
+            )
+        binary = _browser_binary()
+        profile = tempfile.mkdtemp(prefix="agentdesk-browser-")
+        url = _arg(args, "url") or "about:blank"
+        width = _int(args, "width", 1280, 320, 3840)
+        height = _int(args, "height", 860, 240, 2160)
+        command = [
+            binary,
+            f"--remote-debugging-port={port}",
+            f"--user-data-dir={profile}",
+            "--no-first-run",
+            "--no-default-browser-check",
+            f"--window-size={width},{height}",
+        ]
+        if args.get("headless") is True:
+            command.append("--headless=new")
+        command.append(url)
+        try:
+            process = subprocess.Popen(  # noqa: S603 - 可执行文件由白名单选出
+                command,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+        except OSError as error:
+            raise ExtraToolError(f"启动浏览器失败：{error}") from None
+        _BROWSER.update({"process": process, "port": port, "profile": profile})
+        deadline = time.time() + 12
+        targets: list[dict[str, Any]] = []
+        while time.time() < deadline:
+            targets = _browser_targets(port)
+            if targets:
+                break
+            time.sleep(0.35)
+        if not targets:
+            return _text(
+                f"浏览器已启动（pid {process.pid}，端口 {port}），但调试端口还没就绪。"
+                "稍后用 action=status 再查。"
+            )
+        return _text(
+            f"已启动 {Path(binary).name}，调试端口 {port}，窗口 {width}×{height}。\n"
+            + "\n".join(f"- {item.get('title')} {item.get('url')}" for item in targets)
+        )
+
+    if action == "status":
+        targets = _browser_targets(port)
+        if not targets:
+            return _text(f"端口 {port} 上没有调试目标。先 action=open。")
+        return _text(
+            "\n".join(
+                f"- [{item.get('id')}] {item.get('title')} {item.get('url')}" for item in targets
+            )
+        )
+
+    if action == "screenshot":
+        targets = _browser_targets(port)
+        if not targets:
+            raise ExtraToolError(f"端口 {port} 上没有页面，先 action=open")
+        ws_url = targets[0].get("webSocketDebuggerUrl")
+        if not ws_url:
+            raise ExtraToolError("页面没有 webSocketDebuggerUrl，无法截图")
+        websockets = _optional("websockets", "pip install websockets")
+        raw_path = _arg(args, "path") or "browser-shot.png"
+        output = sandbox.resolve(raw_path)
+        sandbox.ensure_parent(output)
+        import asyncio
+
+        async def capture() -> bytes:
+            async with websockets.connect(ws_url, max_size=32 * 1024 * 1024) as socket:
+                await socket.send(
+                    json.dumps({"id": 1, "method": "Page.captureScreenshot", "params": {"format": "png"}})
+                )
+                while True:
+                    message = json.loads(await socket.recv())
+                    if message.get("id") == 1:
+                        if "error" in message:
+                            raise ExtraToolError(f"截图失败：{message['error']}")
+                        return base64.b64decode(message["result"]["data"])
+
+        data = asyncio.run(capture())
+        output.write_bytes(data)
+        return _text(f"已截图 {sandbox.relative(output)}（{human_size(len(data))}）")
+
+    if action == "close":
+        process = _BROWSER.get("process")
+        if process is not None and process.poll() is None:
+            process.terminate()
+        profile = _BROWSER.get("profile")
+        _BROWSER.update({"process": None, "profile": None})
+        if profile:
+            shutil.rmtree(profile, ignore_errors=True)
+        return _text("调试浏览器已关闭")
+
+    raise ExtraToolError(f"不支持的 action：{action}")
+
+
 def _office(args: dict[str, Any], sandbox: Sandbox) -> dict[str, Any]:
     action = _arg(args, "action")
     target = sandbox.resolve(_need(args, "path"))
@@ -1445,6 +1624,82 @@ def _office(args: dict[str, Any], sandbox: Sandbox) -> dict[str, Any]:
             sheet.append(list(row) if isinstance(row, list) else [row])
         workbook.save(str(target))
         return _text(f"已生成 {sandbox.relative(target)}（{len(rows)} 行）")
+
+    if action == "pptx_write":
+        pptx = _optional("pptx", "pip install python-pptx")
+        slides = args.get("slides")
+        if not isinstance(slides, list) or not slides:
+            raise ExtraToolError("slides 需要是数组，每项至少包含 title")
+        sandbox.ensure_parent(target)
+        presentation = pptx.Presentation()
+        # 16:9：默认模板是 4:3，显式改一次，导出的页面才不会左右留白
+        presentation.slide_width = pptx.util.Inches(13.333)
+        presentation.slide_height = pptx.util.Inches(7.5)
+        cover = presentation.slides.add_slide(presentation.slide_layouts[0])
+        first = slides[0] if isinstance(slides[0], dict) else {}
+        cover.shapes.title.text = _arg(args, "title") or str(first.get("title") or "Untitled")
+        if first.get("subtitle") and len(cover.placeholders) > 1:
+            cover.placeholders[1].text = str(first["subtitle"])
+        for raw in slides[1:] if len(slides) > 1 else []:
+            if not isinstance(raw, dict):
+                continue
+            page = presentation.slides.add_slide(presentation.slide_layouts[1])
+            page.shapes.title.text = str(raw.get("title") or "")
+            bullets = raw.get("bullets")
+            body = page.placeholders[1].text_frame
+            body.clear()
+            if isinstance(bullets, list):
+                for index, item in enumerate(bullets):
+                    paragraph = body.paragraphs[0] if index == 0 else body.add_paragraph()
+                    paragraph.text = str(item)
+                    paragraph.level = 0
+        presentation.save(str(target))
+        return _text(f"已生成 {sandbox.relative(target)}（{len(presentation.slides)} 页）")
+
+    if action == "pdf_write":
+        reportlab = _optional("reportlab", "pip install reportlab")
+        from reportlab.lib.pagesizes import A4
+        from reportlab.pdfbase import pdfmetrics
+        from reportlab.pdfbase.cidfonts import UnicodeCIDFont
+        from reportlab.pdfgen import canvas as pdf_canvas
+
+        sandbox.ensure_parent(target)
+        try:
+            pdfmetrics.registerFont(UnicodeCIDFont("STSong-Light"))
+            font_name = "STSong-Light"
+        except Exception:  # noqa: BLE001 - 没有中文字体时退回 Helvetica
+            font_name = "Helvetica"
+        page_width, page_height = A4
+        pdf = pdf_canvas.Canvas(str(target), pagesize=A4)
+        left, top = 56, page_height - 64
+        line_height = 22
+        cursor_y = top
+        title = _arg(args, "title")
+        if title:
+            pdf.setTitle(title)
+            pdf.setFont(font_name, 18)
+            pdf.drawString(left, cursor_y, title)
+            cursor_y -= line_height * 1.6
+        pdf.setFont(font_name, 11)
+        max_width = page_width - left * 2
+        for raw_line in _need(args, "text").split("\n"):
+            rest = raw_line
+            # 中文没有空格可断，按实际字宽逐字回退，避免长段落冲出页面
+            while True:
+                cut = len(rest)
+                while cut > 1 and pdfmetrics.stringWidth(rest[:cut], font_name, 11) > max_width:
+                    cut -= 1
+                if cursor_y < 64:
+                    pdf.showPage()
+                    pdf.setFont(font_name, 11)
+                    cursor_y = top
+                pdf.drawString(left, cursor_y, rest[:cut])
+                cursor_y -= line_height
+                rest = rest[cut:]
+                if not rest:
+                    break
+        pdf.save()
+        return _text(f"已生成 {sandbox.relative(target)}")
 
     if action == "pptx_read":
         pptx = _optional("pptx", "pip install python-pptx")
@@ -1911,6 +2166,8 @@ async def dispatch(
         return _qr(args, sandbox)
     if name == "desk_office":
         return _office(args, sandbox)
+    if name == "desk_browser":
+        return _browser(args, sandbox)
     if name == "desk_json":
         return _json(args, sandbox)
     if name == "desk_text":

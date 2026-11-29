@@ -246,6 +246,10 @@ python -m agentdesk --serve-web ../dist   # 同时托管构建产物
 
 沙箱之外默认只放行 `~/.skills`，Agent 用绝对路径或 `~/` 开头的路径就能直接读技能说明与脚本，其余目录仍然越界报错。
 
+桌面端还带一个 `desk_browser` 工具：`open` 会启动一个带远程调试端口的 Edge/Chrome（默认 9333），`status` 列出页面，`screenshot` 走 CDP 截图，`close` 收工。**Agent 能力 → 桌面端** 连接后有一枚「调试浏览器」按钮，直接在本机打开当前页面，改完刷新即可看到效果。
+
+文档生成依赖 `python-docx` / `openpyxl` / `python-pptx` / `reportlab` / `pypdf`，已列进 `requirements.txt`；只装基础依赖时，对应动作会提示缺哪一个。
+
 启动后终端会显示**访问令牌**，把它填到网页的 **Agent 能力 → 桌面端** 即可连接。也可以直接用带参数的地址打开：
 
 ```text
@@ -393,8 +397,9 @@ google-chrome --pack-extension=extension --pack-extension-key=dist-ext/agent-bri
 | 输入框 | `border-beam` | 生成中沿输入框边缘亮起一圈光；主题可在设置里选，默认 `pulse + colorful`（不转圈，只在原地呼吸） |
 | 思考状态 | `thinking-orbs` | 标题与工具行的点阵光球，按当前动作换形态：搜索是扫描经线、跑代码是分带错位、写正文是飘带、规划是编股、连服务是星座 |
 | 助手头像 | `bot-avatars` | 消息左侧的动画机器人，生成时跳动、结束后待机；造型 / 材质 / 帽子 / 眼镜 / 颜色都能在设置里换 |
-| 按钮 | `liquid-gooey` | **所有**按钮都走液面：`Button` / `IconButton` / 导航行 / 快捷卡 / 卡片型选项；图标按钮只在悬停时挂载，避免一屏几十个 SVG 滤镜 |
-| 发送键 | `metal-fx` | 可发送时外面包一层液态金属圆环；不可发送或关掉特效时退回普通液面 |
+| 按钮 | `liquid-gooey` | **所有**按钮都走液面：`Button` / `IconButton` / 导航行 / 快捷卡 / 能力胶囊 / 设置分组；图标按钮只在悬停时挂载，避免一屏几十个 SVG 滤镜。v3 不再生成旧版的位移贴图，玻璃统一走 `backdrop-filter` |
+| 发送键 | `metal-fx` | 40px 的液态金属环套住 34px 的蓝色圆钮；指针靠近时环被吸向指针（mouse gravity）。不可发送或关掉特效时退回普通液面 |
+| 新对话 | `metal-fx` | 侧栏唯一的主动作：v2 的浅灰玻璃底 + 一圈液态金属，同样带鼠标引力 |
 | 绑定 Key | `distortion-waves` | 验证通过的瞬间从「确定」向外扩一圈，换成「已绑定」；失败或没有 WebGL 时直接切换 |
 | 语音 | `voice-glow` / `voice-ring` | 桌面端录音时从输入框底部随声音升起的光；移动端换成屏幕中央的声纹环，替掉原来的柱状频谱 |
 | 品牌字 | `metal-fx` | 侧栏与欢迎页的 DeepSeek Agent，液态金属材质，跟随深浅色 |
@@ -414,6 +419,20 @@ google-chrome --pack-extension=extension --pack-extension-key=dist-ext/agent-bri
 **文件预览**：消息或草稿里的代码／纯文本附件点开即读，用右下角工作区同一个 Monaco 实例（只读、按扩展名选语言、跟随深浅色）；超过 2 MB 或二进制格式只给下载。Monaco 动态引入，不打开预览不会下载。
 
 **扫码导入**在侧栏底部：摄像头识别分享二维码，走和分享链接完全相同的解码与导入路径；浏览器不支持 `BarcodeDetector` 时保留「粘贴分享链接」的入口，画面只在本机解码。
+
+### 技能与文档生成
+
+**Agent 能力 → 技能**：内置 Word / Excel / PPT / PDF 四套技能，每套都写清了流程、工具参数与验收标准，不只是文风建议。启用后随系统提示一起下发；关掉立即从提示词里移除。
+
+导入支持三种格式：
+
+- `.md`：YAML 头（`name` / `description`）或一级标题加正文；
+- `.json`：单个技能，或 `{ "skills": [...] }` 一次导入多个；
+- `.zip`：读包内的 `SKILL.md`（没有则取层级最浅的 `.md`）。
+
+导入的技能存在 `localStorage`，可以单独停用或删除；内置只能停用，避免误删。
+
+生成文件走桌面端的 `desk_office`：`docx_write` / `xlsx_write` / `pptx_write` / `pdf_write`。PPT 固定 16:9，按 `slides` 的 `title` / `subtitle` / `bullets` 出页；PDF 用 A4 自动分页并注册 `STSong-Light`，中文不会缺字。依赖在 `desktop/requirements.txt` 里，缺库时工具会返回一条可执行的安装提示，而不是抛栈。
 
 ## 实时反馈与思考强度
 

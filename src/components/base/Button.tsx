@@ -9,7 +9,8 @@ const SKIN = {
   primary: {
     fill: 'var(--dsw-alias-button-primary-fill)',
     hover: 'var(--dsw-alias-button-primary-hover)',
-    shadow: '0 10px 24px -12px var(--dsw-alias-button-primary-fill)',
+    shadow:
+      'inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 10px 24px -12px var(--dsw-alias-button-primary-fill)',
   },
   outlined: {
     fill: 'var(--dsw-alias-bg-layer-2)',
@@ -20,7 +21,8 @@ const SKIN = {
   danger: {
     fill: 'var(--dsw-alias-state-error-primary)',
     hover: 'var(--dsw-alias-state-error-secondary)',
-    shadow: '0 10px 24px -12px var(--dsw-alias-state-error-primary)',
+    shadow:
+      'inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 10px 24px -12px var(--dsw-alias-state-error-primary)',
   },
   dangerOutlined: {
     fill: 'var(--dsw-alias-bg-layer-2)',

@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 
-export type AgentPanelTab = 'tools' | 'mcp' | 'connect'
+export type AgentPanelTab = 'tools' | 'skills' | 'mcp' | 'connect'
 
 type AgentPanelState = {
   open: boolean

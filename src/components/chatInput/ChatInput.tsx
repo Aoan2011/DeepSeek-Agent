@@ -42,6 +42,7 @@ import { GoalButton } from './GoalButton.js'
 import { useLiquidGlass } from '../glass/useLiquidGlass.js'
 import { ComposerBeam } from '../fx/ComposerBeam.js'
 import { LiquidSurface } from '../fx/LiquidSurface.js'
+import { LiquidButtonShell } from '../fx/LiquidButtonShell.js'
 import { MetalSend } from '../fx/MetalSend.js'
 import { VoiceGlow, useVoiceLevel } from '../fx/VoiceGlow.js'
 import { VoiceRingStage } from '../fx/VoiceRingStage.js'
@@ -256,18 +257,20 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
               <PermissionPicker />
               <WorkspacePicker />
               <PromptPicker onInsert={insertAtCursor} />
-              <Tooltip content={t('deactivatedSearchTooltip')}>
-                <button
-                  type="button"
-                  className={clsx(styles.toggle, search && styles.selected)}
-                  aria-label={t('search')}
-                  aria-pressed={search}
-                  onClick={() => setSearch(!search)}
-                >
-                  <IconGlobeLanguageOutline14 />
-                  <span className={styles.toggleLabel}>{t('search')}</span>
-                </button>
-              </Tooltip>
+              <LiquidButtonShell radius={16} className={styles.toggleShell} fill="var(--v3-inset)">
+                <Tooltip content={t('deactivatedSearchTooltip')}>
+                  <button
+                    type="button"
+                    className={clsx(styles.toggle, search && styles.selected)}
+                    aria-label={t('search')}
+                    aria-pressed={search}
+                    onClick={() => setSearch(!search)}
+                  >
+                    <IconGlobeLanguageOutline14 />
+                    <span className={styles.toggleLabel}>{t('search')}</span>
+                  </button>
+                </Tooltip>
+              </LiquidButtonShell>
             </div>
             <div className={styles.right}>
               <GoalButton />
@@ -306,17 +309,24 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
                 }}
               />
               {streaming && sessionId ? (
-                <button
-                  type="button"
-                  className={styles.sendButton}
-                  aria-label={t('chatInputStopButtonTooltip')}
-                  onClick={() => {
-                    stopReadAloud()
-                    stopReply(sessionId)
-                  }}
+                <LiquidSurface
+                  radius={999}
+                  className={styles.sendLiquid}
+                  fill="var(--dsw-alias-state-error-primary)"
+                  shadow="0 8px 18px -10px var(--dsw-alias-state-error-primary)"
                 >
-                  <IconStopFill16 />
-                </button>
+                  <button
+                    type="button"
+                    className={clsx(styles.sendButton, styles.sendButtonLiquid)}
+                    aria-label={t('chatInputStopButtonTooltip')}
+                    onClick={() => {
+                      stopReadAloud()
+                      stopReply(sessionId)
+                    }}
+                  >
+                    <IconStopFill16 />
+                  </button>
+                </LiquidSurface>
               ) : fx.metal && canSend ? (
                 // 能发时外面包一层液态金属；不能发就退回普通液面，避免看起来可点
                 <MetalSend paused={fx.paused}>

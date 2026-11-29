@@ -1,15 +1,17 @@
 import clsx from 'clsx'
-import { useMemo, useState, useSyncExternalStore } from 'react'
+import { useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useTranslate } from '../../i18n/index.js'
 import { Modal } from '../base/Modal.js'
 import { Button } from '../base/Button.js'
 import { IconPlug, IconSpark, toolIcon } from './ToolIcons.js'
+import { Switch } from '../base/Switch.js'
 import { getToolsRevision, listTools, subscribeTools } from '../../services/agent/registry.js'
 import { needsApproval, sourceLabel, type ToolSource } from '../../services/agent/types.js'
 import { isExtensionAvailable, subscribeExtension } from '../../services/agent/extension.js'
 import {
   connectDesktop,
   disconnectDesktop,
+  openDesktopDebugBrowser,
   setDesktopAutoConnect,
   useDesktop,
 } from '../../services/agent/desktop/store.js'
@@ -27,10 +29,21 @@ import {
   useAgentPanel,
   type AgentPanelTab,
 } from './agentPanelState.js'
+import {
+  importSkillFile,
+  listSkills,
+  removeSkill,
+  toggleSkill,
+  useSkills,
+} from '../../services/agent/skills/store.js'
 import styles from './AgentPanel.module.css'
 
-const TABS: { key: AgentPanelTab; label: 'agentPanelTools' | 'agentPanelMcp' | 'agentPanelDesktop' }[] = [
+const TABS: {
+  key: AgentPanelTab
+  label: 'agentPanelTools' | 'agentPanelSkills' | 'agentPanelMcp' | 'agentPanelDesktop'
+}[] = [
   { key: 'tools', label: 'agentPanelTools' },
+  { key: 'skills', label: 'agentPanelSkills' },
   { key: 'mcp', label: 'agentPanelMcp' },
   { key: 'connect', label: 'agentPanelDesktop' },
 ]
@@ -44,6 +57,8 @@ export const AgentPanel = () => {
   const revision = useSyncExternalStore(subscribeTools, getToolsRevision, getToolsRevision)
   // revision 变化即注册表变化，用它作为重算依据
   const tools = useMemo(() => (revision >= 0 ? listTools() : []), [revision])
+  // 技能数量跟随导入/删除变化；listSkills 是纯读，选择器返回数字不会抖动
+  const skillCount = useSkills(() => listSkills().length)
 
   if (!open) {
     return null
@@ -79,12 +94,17 @@ export const AgentPanel = () => {
             onClick={() => setAgentPanelTab(item.key)}
           >
             {t(item.label)}
-            {item.key === 'tools' ? <span className={styles.tabCount}>{tools.length}</span> : null}
+            {item.key === 'tools' ? (
+              <span className={styles.tabCount}>{tools.length}</span>
+            ) : item.key === 'skills' ? (
+              <span className={styles.tabCount}>{skillCount}</span>
+            ) : null}
           </button>
         ))}
       </div>
       <div className={styles.body}>
         {tab === 'tools' ? <ToolsTab /> : null}
+        {tab === 'skills' ? <SkillsTab /> : null}
         {tab === 'mcp' ? <McpTab /> : null}
         {tab === 'connect' ? <ConnectTab /> : null}
       </div>
@@ -138,6 +158,104 @@ const ToolsTab = () => {
           </div>
         )
       })}
+    </div>
+  )
+}
+
+const SkillsTab = () => {
+  const t = useTranslate()
+  // 选择器每次从 store 现算：导入、删除、开关都会让这里拿到新数组并重渲染
+  const skills = useSkills(() => listSkills())
+  const disabled = useSkills((state) => state.disabled)
+  const inputRef = useRef<HTMLInputElement>(null)
+  const [busy, setBusy] = useState(false)
+  const [notice, setNotice] = useState('')
+  const [error, setError] = useState('')
+
+  const onFile = async (file: File) => {
+    setBusy(true)
+    setError('')
+    setNotice('')
+    try {
+      const added = await importSkillFile(file)
+      setNotice(t('agentSkillsImported', { count: added.length }))
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : String(reason))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className={styles.skills}>
+      <div className={styles.skillHead}>
+        <span className={styles.skillHint}>{t('agentSkillsHint')}</span>
+        <Button variant="outlined" size="s" disabled={busy} onClick={() => inputRef.current?.click()}>
+          {busy ? t('agentSkillsImporting') : t('agentSkillsImport')}
+        </Button>
+        <input
+          ref={inputRef}
+          type="file"
+          accept=".md,.markdown,.json,.zip,text/markdown,application/json,application/zip"
+          hidden
+          onChange={(event) => {
+            const file = event.target.files?.[0]
+            if (!file) {
+              return
+            }
+            // 读完再清空：有些浏览器在 value 被清掉的瞬间就回收了 File 的底层数据，
+            // 提前清空会让 file.text() 永远不 resolve
+            void onFile(file).finally(() => {
+              event.target.value = ''
+            })
+          }}
+        />
+      </div>
+      <div className={styles.skillFormats}>{t('agentSkillsFormats')}</div>
+      {notice ? <div className={styles.skillNotice}>{notice}</div> : null}
+      {error ? <div className={styles.error}>{error}</div> : null}
+
+      <div className={styles.skillList}>
+        {skills.map((skill) => {
+          const enabled = !disabled.includes(skill.id)
+          return (
+            <div key={skill.id} className={styles.skill} data-enabled={enabled}>
+              <span className={styles.skillIcon}>
+                <IconSpark />
+              </span>
+              <span className={styles.skillInfo}>
+                <span className={styles.skillName}>
+                  {skill.name}
+                  {skill.builtin ? <span className={styles.skillTag}>{t('agentSkillsBuiltin')}</span> : null}
+                  {skill.tools?.map((tool) => (
+                    <span key={tool} className={styles.skillTool}>
+                      {tool}
+                    </span>
+                  ))}
+                </span>
+                <span className={styles.skillDesc}>{skill.description}</span>
+              </span>
+              <span className={styles.skillActions}>
+                {!skill.builtin ? (
+                  <button
+                    type="button"
+                    className={styles.remove}
+                    aria-label={t('agentSkillsRemove')}
+                    onClick={() => removeSkill(skill.id)}
+                  >
+                    ×
+                  </button>
+                ) : null}
+                <Switch
+                  checked={enabled}
+                  label={skill.name}
+                  onChange={() => toggleSkill(skill.id)}
+                />
+              </span>
+            </div>
+          )
+        })}
+      </div>
     </div>
   )
 }
@@ -311,6 +429,7 @@ const ConnectTab = () => {
   const [url, setUrl] = useState(desktop.url)
   const [token, setToken] = useState(desktop.token)
   const [showToken, setShowToken] = useState(false)
+  const [debugNotice, setDebugNotice] = useState('')
 
   return (
     <div className={styles.connect}>
@@ -369,6 +488,23 @@ const ConnectTab = () => {
           </div>
         ) : null}
         {desktop.error ? <div className={styles.error}>{desktop.error}</div> : null}
+        {desktop.status === 'connected' ? (
+          <div className={styles.debugRow}>
+            <Button
+              variant="outlined"
+              size="s"
+              onClick={() => {
+                void openDesktopDebugBrowser().then((result) => {
+                  setDebugNotice(result.message)
+                })
+              }}
+            >
+              {t('agentDebugBrowser')}
+            </Button>
+            <span className={styles.debugHint}>{t('agentDebugBrowserHint')}</span>
+          </div>
+        ) : null}
+        {debugNotice ? <div className={styles.debugNotice}>{debugNotice}</div> : null}
         <div className={styles.cardActions}>
           <label className={styles.checkbox}>
             <input

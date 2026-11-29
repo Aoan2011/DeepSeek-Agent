@@ -14,6 +14,7 @@ import { openAgentPanel } from '../agent/agentPanelState.js'
 import { IconDesktop, IconMcp, IconPuzzle, IconSpark } from '../agent/ToolIcons.js'
 import { AgentBot } from '../fx/AgentBot.js'
 import { LiquidRow } from '../fx/LiquidSurface.js'
+import { LiquidButtonShell } from '../fx/LiquidButtonShell.js'
 import { MetalWord } from '../fx/MetalWord.js'
 import { useFx } from '../fx/useFx.js'
 import styles from './Welcome.module.css'
@@ -76,46 +77,54 @@ export const Welcome = () => {
         <p className={styles.tagline}>{t('agentWelcomeTagline')}</p>
 
         <div className={styles.caps}>
-          <button
-            type="button"
-            className={styles.cap}
-            data-live={toolCount > 0}
-            onClick={() => openAgentPanel('tools')}
-          >
-            <IconSpark />
-            {toolCount} {t('agentWelcomeTools')}
-            <span className={styles.capDot} />
-          </button>
-          <button
-            type="button"
-            className={styles.cap}
-            data-live={desktopReady}
-            onClick={() => openAgentPanel('connect')}
-          >
-            <IconDesktop />
-            {t('agentWelcomeDesktop')}
-            <span className={styles.capDot} />
-          </button>
-          <button
-            type="button"
-            className={styles.cap}
-            data-live={extensionReady}
-            onClick={() => openAgentPanel('connect')}
-          >
-            <IconPuzzle />
-            {t('agentWelcomeExtension')}
-            <span className={styles.capDot} />
-          </button>
-          <button
-            type="button"
-            className={styles.cap}
-            data-live={mcpReady}
-            onClick={() => openAgentPanel('mcp')}
-          >
-            <IconMcp />
-            MCP
-            <span className={styles.capDot} />
-          </button>
+          <LiquidButtonShell radius={999} className={styles.capShell} fill="var(--v3-inset)">
+            <button
+              type="button"
+              className={styles.cap}
+              data-live={toolCount > 0}
+              onClick={() => openAgentPanel('tools')}
+            >
+              <IconSpark />
+              {toolCount} {t('agentWelcomeTools')}
+              <span className={styles.capDot} />
+            </button>
+          </LiquidButtonShell>
+          <LiquidButtonShell radius={999} className={styles.capShell} fill="var(--v3-inset)">
+            <button
+              type="button"
+              className={styles.cap}
+              data-live={desktopReady}
+              onClick={() => openAgentPanel('connect')}
+            >
+              <IconDesktop />
+              {t('agentWelcomeDesktop')}
+              <span className={styles.capDot} />
+            </button>
+          </LiquidButtonShell>
+          <LiquidButtonShell radius={999} className={styles.capShell} fill="var(--v3-inset)">
+            <button
+              type="button"
+              className={styles.cap}
+              data-live={extensionReady}
+              onClick={() => openAgentPanel('connect')}
+            >
+              <IconPuzzle />
+              {t('agentWelcomeExtension')}
+              <span className={styles.capDot} />
+            </button>
+          </LiquidButtonShell>
+          <LiquidButtonShell radius={999} className={styles.capShell} fill="var(--v3-inset)">
+            <button
+              type="button"
+              className={styles.cap}
+              data-live={mcpReady}
+              onClick={() => openAgentPanel('mcp')}
+            >
+              <IconMcp />
+              MCP
+              <span className={styles.capDot} />
+            </button>
+          </LiquidButtonShell>
         </div>
 
         <div className={styles.inputWrap}>
