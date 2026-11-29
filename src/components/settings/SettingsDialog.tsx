@@ -60,6 +60,7 @@ import {
 } from './AppearanceSettings.js'
 import { SyncSetting } from './SyncSetting.js'
 import { CostSetting } from './CostSetting.js'
+import { LiquidButtonShell } from '../fx/LiquidButtonShell.js'
 import { GithubSetting } from './GithubSetting.js'
 import { SettingCell, ToggleCell } from './SettingCell.js'
 import { UsageSetting } from './UsageSetting.js'
@@ -130,17 +131,18 @@ const SettingsContent = () => {
       >
         <div role="tablist" className={styles.navigation}>
           {sections.map((item) => (
-            <button
-              key={item.value}
-              type="button"
-              role="tab"
-              aria-selected={section === item.value}
-              className={clsx(styles.navItem, section === item.value && styles.navItemActive)}
-              onClick={() => setSection(item.value)}
-            >
-              {item.icon}
-              {t(item.label)}
-            </button>
+            <LiquidButtonShell key={item.value} radius={10}>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={section === item.value}
+                className={clsx(styles.navItem, section === item.value && styles.navItemActive)}
+                onClick={() => setSection(item.value)}
+              >
+                {item.icon}
+                {t(item.label)}
+              </button>
+            </LiquidButtonShell>
           ))}
         </div>
         <div ref={contentRef} role="tabpanel" className={styles.content}>

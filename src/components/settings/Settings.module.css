@@ -1260,3 +1260,8 @@ body[data-ds-dark-theme] .slider input[type='range'] {
   font-size: 11.5px;
   white-space: nowrap;
 }
+
+/* 设置分组按钮的液面外壳：不收缩，宽度跟随导航列 */
+body[data-ui='v3'] .navigation > div {
+  flex: none;
+}
