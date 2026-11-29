@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSettings } from '../../services/settings.js'
 import { createLiquidGlass, type GlassHandle, type GlassParams } from './liquidGlass.js'
 
@@ -54,23 +54,28 @@ type Attachment = { el: HTMLElement; handle: GlassHandle }
 /**
  * 把液态玻璃挂到一个元素上：挂载时生成折射贴图，尺寸变化由 ResizeObserver 重建。
  * 只改变背景的渲染方式，不影响元素本身的布局与事件。
+ *
+ * 返回的是回调 ref：元素晚到或被替换时也会重新装配。只依赖 [mode] 的对象 ref
+ * 有个盲区——输入框外面是 Suspense，`border-beam` 加载完成时 fallback 会被卸载、
+ * 输入框换成一个新的 DOM 节点，副作用却不重跑，新节点就一直拿不到玻璃，
+ * 要等用户切一次档位才生效。
  */
 export const useLiquidGlass = <T extends HTMLElement>(options?: GlassOptions) => {
-  const ref = useRef<T>(null)
+  const [el, setEl] = useState<T | null>(null)
   const mode = useSettings((state) => state.glass)
   // 参数只取一次快照，避免每次渲染重建贴图
   const optionsRef = useRef(options)
 
   useEffect(() => {
-    const el = ref.current
     if (!el) {
       return
     }
     const handle = attach(el, mode, optionsRef.current)
     return () => handle.destroy()
-  }, [mode])
+  }, [el, mode])
 
-  return ref
+  // 身份稳定：重新渲染不会触发 React 反复 detach / attach
+  return useCallback((node: T | null) => setEl(node), [])
 }
 
 /**
