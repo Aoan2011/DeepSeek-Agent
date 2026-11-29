@@ -31,15 +31,17 @@
   line-height: 1.2;
   letter-spacing: 0.01em;
   white-space: nowrap;
+  /* 105° 的斜向条纹：小字号下也能看出明暗带，而不是一片白 */
   background-image: linear-gradient(
-    180deg,
+    105deg,
     #ffffff 0%,
-    #e9eef9 16%,
-    #6d778c 32%,
-    #c6d0e2 39%,
-    #ffffff 46%,
-    #8892a8 62%,
-    #eef3ff 74%,
+    #cfd8ea 12%,
+    #5d687e 26%,
+    #eef3ff 38%,
+    #8e99ae 52%,
+    #ffffff 64%,
+    #6c778d 78%,
+    #dfe6f4 90%,
     #ffffff 100%
   );
   background-size: 100% 240%;
@@ -53,13 +55,15 @@
 /* 浅色底：深色金属，扫光的明暗反过来 */
 .metalCssLight {
   background-image: linear-gradient(
-    180deg,
-    #3b4252 0%,
-    #11151c 26%,
-    #8a94a9 46%,
-    #1b1f27 54%,
-    #6c7689 72%,
-    #0f1319 94%
+    105deg,
+    #0d1117 0%,
+    #4a5568 16%,
+    #0b0e14 30%,
+    #98a3b8 44%,
+    #171c25 58%,
+    #3f4a5d 72%,
+    #0a0d12 88%,
+    #2a3240 100%
   );
   filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.6));
 }
