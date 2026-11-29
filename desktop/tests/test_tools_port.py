@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import sqlite3
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -141,6 +142,46 @@ def test_password_length(sandbox: Sandbox, settings: Settings) -> None:
     lines = secret.splitlines()
     assert len(lines) == 2
     assert all(len(line) == 24 for line in lines)
+
+
+def test_browser_url_is_not_passed_as_process_argument(
+    sandbox: Sandbox, settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    url = "https://example.test/?q=--no-sandbox"
+    command: list[str] = []
+    navigations: list[tuple[str, str]] = []
+
+    class Process:
+        pid = 123
+
+        def poll(self) -> None:
+            return None
+
+    def fake_popen(args: list[str], **kwargs: object) -> Process:
+        command.extend(args)
+        return Process()
+
+    monkeypatch.setattr("subprocess.Popen", fake_popen)
+    monkeypatch.setattr(tools_port, "_browser_binary", lambda: "chrome")
+    monkeypatch.setattr(
+        tools_port, "_browser_navigate", lambda ws_url, target: navigations.append((ws_url, target))
+    )
+    monkeypatch.setattr(
+        tools_port,
+        "_browser_targets",
+        lambda port: [
+            {"type": "page", "url": "about:blank", "webSocketDebuggerUrl": "ws://localhost"}
+        ],
+    )
+    monkeypatch.setattr(tools_port.time, "time", lambda: 10)
+    monkeypatch.setattr(tempfile, "mkdtemp", lambda **kwargs: "profile")
+    monkeypatch.setattr(tools_port, "_BROWSER", {"process": None, "port": 9333, "profile": None})
+
+    run("desk_browser", {"action": "open", "url": url}, sandbox, settings)
+
+    assert url not in command
+    assert command[-1] == "about:blank"
+    assert navigations == [("ws://localhost", url)]
 
 
 def test_path_escape_is_rejected(sandbox: Sandbox, settings: Settings) -> None:
