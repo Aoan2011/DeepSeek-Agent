@@ -19,6 +19,20 @@ from typing import Any
 
 SYSTEM = platform.system()
 
+ALLOWED_EXECUTABLES = frozenset(
+    {
+        "cliclick",
+        "import",
+        "osascript",
+        "pbcopy",
+        "powershell",
+        "screencapture",
+        "scrot",
+        "xclip",
+        "xdotool",
+    }
+)
+
 
 class ComputerError(Exception):
     """可预期的操作失败，直接回传给模型"""
@@ -32,8 +46,20 @@ def _require(command: str, hint: str) -> str:
 
 
 def _run(cmd: list[str], timeout: int = 20) -> str:
+    if not cmd:
+        raise ComputerError("命令不能为空")
+    executable = Path(cmd[0]).name
+    if executable.lower() not in ALLOWED_EXECUTABLES:
+        raise ComputerError(f"不允许执行命令 {cmd[0]}")
     try:
-        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, check=False)
+        proc = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            check=False,
+            shell=False,
+        )
     except FileNotFoundError as error:
         raise ComputerError(f"缺少命令 {cmd[0]}") from error
     except subprocess.TimeoutExpired as error:
@@ -93,6 +119,7 @@ def capture_screen() -> tuple[str, bytes]:
             capture_output=True,
             timeout=20,
             check=False,
+            shell=False,
         )
         if proc.returncode != 0 or not proc.stdout:
             message = (proc.stderr or "截屏失败".encode()).decode("utf-8", "replace")
@@ -193,7 +220,7 @@ def click(x: int, y: int, button: str = "left", clicks: int = 1) -> str:
 
 def _clipboard_paste(text: str) -> str:
     if SYSTEM == "Darwin":
-        subprocess.run(["pbcopy"], input=text.encode(), check=True, timeout=10)
+        subprocess.run(["pbcopy"], input=text.encode(), check=True, timeout=10, shell=False)
         _run(["osascript", "-e", 'tell application "System Events" to keystroke "v" using command down'])
         return "已通过剪贴板粘贴"
     if SYSTEM == "Windows":
@@ -205,7 +232,13 @@ def _clipboard_paste(text: str) -> str:
         )
         return "已通过剪贴板粘贴"
     if shutil.which("xclip"):
-        subprocess.run(["xclip", "-selection", "clipboard"], input=text.encode(), check=True, timeout=10)
+        subprocess.run(
+            ["xclip", "-selection", "clipboard"],
+            input=text.encode(),
+            check=True,
+            timeout=10,
+            shell=False,
+        )
         _run([_require("xdotool", "sudo apt install xdotool"), "key", "--clearmodifiers", "ctrl+v"])
         return "已通过剪贴板粘贴"
     return ""
