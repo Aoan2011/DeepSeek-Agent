@@ -7,6 +7,7 @@ import locale
 import os
 import platform
 import re
+import shlex
 import shutil
 import sys
 import tempfile
@@ -268,31 +269,21 @@ def _is_blocked(command: str) -> str | None:
 
 
 async def _run(
-    command: list[str] | str,
+    command: list[str],
     *,
-    shell: bool,
     cwd: Path,
     timeout: int,
     context: ToolContext,
 ) -> tuple[int, str]:
     started = time.monotonic()
     env = {**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONUNBUFFERED": "1"}
-    if shell:
-        process = await asyncio.create_subprocess_shell(
-            str(command),
-            cwd=str(cwd),
-            stdout=asyncio.subprocess.PIPE,
-            stderr=asyncio.subprocess.STDOUT,
-            env=env,
-        )
-    else:
-        process = await asyncio.create_subprocess_exec(
-            *command,
-            cwd=str(cwd),
-            stdout=asyncio.subprocess.PIPE,
-            stderr=asyncio.subprocess.STDOUT,
-            env=env,
-        )
+    process = await asyncio.create_subprocess_exec(
+        *command,
+        cwd=str(cwd),
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.STDOUT,
+        env=env,
+    )
     try:
         output, _ = await asyncio.wait_for(process.communicate(), timeout=timeout)
     except asyncio.TimeoutError:
@@ -525,11 +516,17 @@ async def _dispatch(name: str, args: dict[str, Any], context: ToolContext) -> di
         blocked = _is_blocked(command)
         if blocked:
             raise ToolError("该命令包含高风险的破坏性操作，已被桌面端拒绝执行。")
+        try:
+            argv = shlex.split(command, posix=os.name != "nt")
+        except ValueError as error:
+            raise ToolError(f"命令解析失败：{error}") from None
+        if not argv:
+            raise ToolError("command 不能为空")
         cwd = sandbox.resolve(str(args.get("cwd") or "."), must_exist=True)
         if not cwd.is_dir():
             cwd = cwd.parent
         timeout = min(MAX_TIMEOUT, max(1, int(args.get("timeout") or DEFAULT_TIMEOUT)))
-        code, output = await _run(command, shell=True, cwd=cwd, timeout=timeout, context=context)
+        code, output = await _run(argv, cwd=cwd, timeout=timeout, context=context)
         return _text(f"退出码：{code}\n工作目录：{sandbox.relative(cwd)}\n\n{output or '（无输出）'}")
 
     if name == "desk_python_exec":
@@ -544,7 +541,7 @@ async def _dispatch(name: str, args: dict[str, Any], context: ToolContext) -> di
         Path(script).write_text(code, "utf-8")
         try:
             exit_code, output = await _run(
-                [sys.executable, script], shell=False, cwd=sandbox.root, timeout=timeout, context=context
+                [sys.executable, script], cwd=sandbox.root, timeout=timeout, context=context
             )
         finally:
             try:
