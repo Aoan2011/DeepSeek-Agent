@@ -1987,24 +1987,35 @@ def _system(args: dict[str, Any], sandbox: Sandbox) -> dict[str, Any]:
 _PRIVATE_HOST_SUFFIX = (".localhost", ".local", ".internal", ".home.arpa")
 
 
-def _ensure_public_url(url: str) -> None:
+def _ensure_public_url(url: str) -> str:
     parsed = urllib.parse.urlparse(url)
     if parsed.scheme not in ("http", "https"):
         raise ExtraToolError("只允许 http/https 地址")
+    if parsed.username or parsed.password:
+        raise ExtraToolError("出于安全考虑，不允许在 URL 中包含用户名或密码")
+    if parsed.fragment:
+        raise ExtraToolError("不允许在请求 URL 中包含 fragment")
     host = (parsed.hostname or "").lower()
     if not host or host == "localhost" or host.endswith(_PRIVATE_HOST_SUFFIX):
         raise ExtraToolError("出于安全考虑，不访问本机或内网地址")
-    port = parsed.port or (443 if parsed.scheme == "https" else 80)
+    try:
+        port = parsed.port or (443 if parsed.scheme == "https" else 80)
+    except ValueError as error:
+        raise ExtraToolError("URL 端口无效") from error
     try:
         infos = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
     except socket.gaierror as error:
         raise ExtraToolError(f"无法解析域名：{host}（{error}）") from None
+    if not infos:
+        raise ExtraToolError(f"无法解析域名：{host}")
+    found_address = False
     for info in infos:
         address = str(info[4][0]).split("%", 1)[0]
         try:
             ip = ipaddress.ip_address(address)
         except ValueError:
             continue
+        found_address = True
         if ip.version == 6 and ip.ipv4_mapped:
             ip = ip.ipv4_mapped
         if (
@@ -2016,6 +2027,11 @@ def _ensure_public_url(url: str) -> None:
             or ip.is_unspecified
         ):
             raise ExtraToolError("出于安全考虑，不访问本机或内网地址")
+    if not found_address:
+        raise ExtraToolError(f"无法解析域名：{host}")
+    return urllib.parse.urlunsplit(
+        (parsed.scheme.lower(), parsed.netloc, parsed.path or "/", parsed.query, "")
+    )
 
 
 class _PublicRedirect(urllib.request.HTTPRedirectHandler):
@@ -2028,7 +2044,7 @@ class _PublicRedirect(urllib.request.HTTPRedirectHandler):
 
 def _http(args: dict[str, Any], sandbox: Sandbox) -> dict[str, Any]:
     url = _need(args, "url")
-    _ensure_public_url(url)
+    url = _ensure_public_url(url)
     method = _arg(args, "method", "GET").upper()
     if method not in ("GET", "POST", "PUT", "PATCH", "DELETE", "HEAD"):
         raise ExtraToolError(f"不支持的 method：{method}")

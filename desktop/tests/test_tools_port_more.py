@@ -101,10 +101,16 @@ def test_system_info(sandbox: Sandbox, settings: Settings) -> None:
 
 
 def test_http_blocks_private_hosts(sandbox: Sandbox, settings: Settings) -> None:
-    with pytest.raises(Exception):
+    with pytest.raises(tools_port.ExtraToolError):
         run("desk_http", {"url": "http://127.0.0.1:8080/"}, sandbox, settings)
-    with pytest.raises(Exception):
+    with pytest.raises(tools_port.ExtraToolError):
         run("desk_http", {"url": "http://localhost/"}, sandbox, settings)
+    with pytest.raises(tools_port.ExtraToolError):
+        run("desk_http", {"url": "http://example.com:not-a-port/"}, sandbox, settings)
+    with pytest.raises(tools_port.ExtraToolError):
+        run("desk_http", {"url": "http://example.com/page#fragment"}, sandbox, settings)
+    with pytest.raises(tools_port.ExtraToolError):
+        run("desk_http", {"url": "ftp://example.com/file"}, sandbox, settings)
 
 
 def test_replace_preview_then_apply(sandbox: Sandbox, settings: Settings, tmp_path: Path) -> None:
